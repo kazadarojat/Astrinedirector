@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Astrine Studio</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/studio.css?v=fonts-2">
+  <link rel="stylesheet" href="/studio-agent.css?v=sidebar-1">
+  <script defer src="/studio.js?v=teras-motion-1"></script>
+  <script defer src="/studio-workspace.js?v=character-modes-1"></script>
+  <script defer src="/studio-agent.js?v=filmcraft-1"></script>
+  <script defer src="/studio-cut.js?v=tracks-2"></script>
+  <script defer src="/studio-tools.js?v=teras-delete-1"></script>
+  <script defer src="/studio-craft.js?v=filmcraft-route-1"></script>
+  <script defer src="/studio-filmcraft.js?v=2"></script>
+  <link rel="stylesheet" href="/studio-tools.css?v=teras-center-1">
+</head>
+<body>
+<main class="shell">
+    <div class="studio-layout">
+    <aside class="studio-sidebar">
+      <div class="bar-brand">
+        <a class="brand" href="/" aria-label="Astrine Studio">
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">Astrine Studio</span>
+        </a>
+        <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-controls="studio-sidebar" aria-expanded="true" aria-label="Sembunyikan navigasi" title="Sembunyikan navigasi"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M9 5v14 M16 9l-3 3 3 3"/></svg></button>
+      </div>
+    <nav class="mode-switch" id="studio-sidebar" aria-label="Halaman Studio">
+      <label class="sidebar-project">Proyek aktif<select id="projects"><option>Proyek saat ini</option></select></label>
+      <button type="button" id="mode-home" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg>Teras</button>
+      <p class="mode-group">Buat</p>
+      <button type="button" aria-pressed="true" id="mode-prompt"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M10 9l5 3-5 3z"/></svg>Satu prompt</button>
+      <button type="button" aria-pressed="false" id="mode-document"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6"/></svg>Dokumen</button>
+      <button type="button" aria-pressed="false" id="mode-live2d"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M8 10h1m6 0h1m-7 4q3 3 6 0"/></svg>Live2D Video</button>
+      <button type="button" aria-pressed="false" id="mode-model"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9"/></svg>Animasi 3D</button>
+      <button type="button" aria-pressed="false" id="mode-photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21v-2a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v2 M9.5 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8 M18 8v4m3-6v8"/></svg>Talking head AI</button>
+      <p class="mode-group">Edit &amp; produksi</p>
+      <button type="button" aria-pressed="false" id="mode-manual"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18 M8 4v4m8 2v4m-5 2v4"/></svg>Editor linimasa</button>
+      <button type="button" aria-pressed="false" id="mode-agent"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>Editor AI</button>
+      <button type="button" aria-pressed="false" id="mode-production"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 9h16 M9 9v11"/></svg>Produksi lanjutan</button>
+      <p class="mode-group">Alat &amp; pengaturan</p>
+      <button type="button" id="mode-mediaai" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 8h1"/></svg>Media AI</button>
+      <button type="button" id="mode-craft" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5 M8 8h8v8H8z"/></svg>Craft</button>
+      <button type="button" id="mode-providers" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8l-5 4 5 4m6-8l5 4-5 4m-2-11l-2 14"/></svg>API &amp; Provider</button>
+      <button type="button" aria-pressed="false" id="mode-appearance"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3z M8 21h8m-4-4v4 M8 11h8"/></svg>Tampilan</button>
+      <button type="button" id="new-project"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Proyek baru</button>
+    </nav>
+    </aside>
+    <div class="studio-content">
+    <div class="page-title">
+      <div><h1 id="workspace-title">Studio video</h1><p id="workspace-description">Buat paket video dari satu prompt atau susun ceritamu per bab.</p></div>
+      <div class="title-actions" id="manual-save" hidden><span id="save-status" role="status">Tersimpan lokal</span><a href="#export-heading">Ke ekspor</a></div>
+      <a id="production-api" href="/docs" hidden>Dokumentasi API</a>
+    </div>
+    <div id="notice" class="notice" role="alert" hidden></div>
+    <section class="panel tool-page" id="craft-workspace" hidden>
+      <div class="workspace-actions" aria-label="Editor Craft">
+        <button type="button" data-craft="filmcraft">FilmCraft</button>
+        <button type="button" data-craft="anicraft">AniCraft</button>
+        <button type="button" data-craft="effectcraft">EffectCraft</button>
+      </div>
+      <p id="craft-description" class="hint"></p>
+      <div class="workspace-actions">
+        <a id="craft-package">Unduh paket proyek</a>
+        <button type="button" class="primary" id="craft-open" disabled>Buka editor</button>
+        <button type="button" id="craft-send" hidden>Kirim footage bab ke EffectCraft</button>
+        <button type="button" id="craft-cut" hidden>Buka hasil di Editor AI</button>
+      </div>
+      <label>Impor hasil ke pustaka proyek<input id="craft-return" type="file" multiple accept=".mp4,.mov,.mkv,.webm,.png,.jpg,.jpeg,.webp,.wav,.mp3,.m4a"></label>
+      <p class="hint" id="craft-status" role="status"></p>
+      <iframe id="craft-frame" hidden title="Editor Craft lokal"></iframe>
+    </section>
+    <div id="home-workspace" hidden>
+      <section class="home-compose" aria-labelledby="home-compose-title">
+        <h1 id="home-compose-title">Buat proyek video <span>dalam satu klik</span></h1>
+        <form id="home-compose-form">
+          <div class="home-prompt-box">
+            <label for="home-prompt" class="sr-only" id="home-prompt-label">Ide video</label>
+            <textarea id="home-prompt" rows="3" required minlength="8" maxlength="5000" placeholder="Buat dokumenter 10 menit tentang mengapa kita tetap mengantuk walau sudah tidur cukup."></textarea>
+            <ul id="home-elements-list" class="elements-list" hidden></ul>
+            <div class="composer-links home-compose-actions">
+              <button type="button" id="home-attach">+ Lampirkan naskah / footage</button>
+              <input type="file" id="home-attachments" accept=".pdf,.docx,.txt,.md,.fountain,.mp4,.mov,.mkv,.webm,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.aac,.flac,.ogg" multiple hidden>
+              <button type="submit" id="home-generate" class="primary" disabled>Buat proyek</button>
+            </div>
+          </div>
+          <div class="edit-controls home-criteria">
+            <label>Durasi (detik)<input id="home-seconds" type="number" min="10" max="3600" step="1" placeholder="Otomatis"></label>
+            <label>Aspek rasio<select id="home-aspect"></select></label>
+            <label>Jenis konten<select id="home-format"></select></label>
+            <label>Sumber footage<select id="home-footage"><option value="images">AI cari gambar online</option><option value="uploads">Unggahan saja</option></select></label>
+            <label>Bahasa<select id="home-language"></select></label>
+            <label>Opsi output<select id="home-output"><option value="video">Video siap unggah</option><option value="script">Naskah saja</option></select></label>
+          </div>
+          <p id="home-image-provider" class="hint">Cari gambar domain publik atau berlisensi terbuka dari berbagai situs.</p>
+          <details class="home-advanced">
+            <summary>Tambah kriteria lanjutan</summary>
+            <div class="edit-controls">
+              <label>Sumber naskah<select id="home-source"><option value="idea">Buat dari ide</option><option value="script">Pakai naskah final</option></select></label>
+              <label>Suara<select id="home-voice"></select></label>
+              <label>Subtitle<select id="home-caption"></select></label>
+            </div>
+          </details>
+          <p class="hint" id="home-compose-status" role="status"></p>
+        </form>
+      </section>
+      <section class="panel tool-page" aria-labelledby="home-projects-heading">
+        <div class="section-header"><h2 id="home-projects-heading">Semua proyek</h2><label class="tool-upload">Impor paket ZIP<input id="home-import" type="file" accept=".zip,application/zip"></label></div>
+        <p id="home-status" class="hint" role="status"></p>
+        <div class="home-table"><table><thead><tr><th>Nama proyek</th><th>Durasi target</th><th>Progres terakhir</th><th>Ekspor</th><th>Aksi</th></tr></thead><tbody id="home-projects"></tbody></table></div>
+      </section>
+    </div>
+    <section class="panel tool-page" id="providers-workspace" hidden>
+      <form id="providers-form" class="studio-tool-form">
+        <h2>Model naskah dan Agent</h2>
+        <div class="edit-controls">
+          <label>Provider<select name="provider"><option value="local">Model GGUF lokal</option><option value="shared">Ikuti Produksi lanjutan</option><option value="openai">OpenAI / endpoint kompatibel</option><option value="ollama">Ollama</option></select></label>
+          <label>ID model<input name="model" maxlength="180"></label>
+          <label>URL dasar API<input name="endpoint" type="url" placeholder="https://provider.example/v1"></label>
+          <label>Kunci provider<input name="key" type="password" autocomplete="off"></label>
+        </div>
+        <h2>Kredensial media</h2>
+        <div class="edit-controls">
+          <label>fal · Restyle dan animasi<input name="fal_key" type="password" autocomplete="off"></label>
+          <label>Pexels · Stok<input name="pexels" type="password" autocomplete="off"></label>
+          <label>WaveSpeed · Produksi lanjutan<input name="wavespeed" type="password" autocomplete="off"></label>
+        </div>
+        <p class="hint">Kolom kunci yang kosong mempertahankan kunci tersimpan. Konfigurasi OpenAI/Ollama, Pexels, dan WaveSpeed dipakai bersama Produksi lanjutan.</p>
+        <details><summary>ID model media fal</summary><div id="provider-models" class="edit-controls"></div></details>
+        <div class="workspace-actions"><button class="primary">Simpan pengaturan</button><button type="button" id="providers-production">Buka Produksi lanjutan</button></div>
+        <p id="providers-status" class="hint" role="status"></p>
+      </form>
+    </section>
+    <div class="workspace" id="mediaai-workspace" hidden>
+      <form class="panel studio-tool-form" id="mediaai-form">
+        <h2>Transformasi media</h2>
+        <label>Mode<select id="mediaai-mode"><option value="restyle">Restyle gambar</option><option value="video-restyle">Restyle video</option><option value="animate">Gambar ke Video</option><option value="motion">Motion Sync</option><option value="lip">Lip Sync</option></select></label>
+        <p class="hint" id="mediaai-hint"></p>
+        <label>Media utama dari proyek<select id="mediaai-source"></select></label>
+        <label>Atau unggah media utama<input id="mediaai-upload" type="file"></label>
+        <div id="mediaai-reference-box" class="studio-tool-form" hidden>
+          <label id="mediaai-reference-label" for="mediaai-reference">Referensi</label><select id="mediaai-reference"></select>
+          <label>Atau unggah referensi<input id="mediaai-reference-upload" type="file"></label>
+        </div>
+        <label id="mediaai-style-box">Gaya<select id="mediaai-style">
+          <option>photorealistic</option><option>vintage film</option><option>anime</option><option>3D animation</option>
+          <option>watercolor</option><option>claymation</option><option>pixel art</option><option>oil painting</option>
+          <option>comic book</option><option>ink illustration</option><option value="custom">Gaya kustom</option>
+        </select></label>
+        <label id="mediaai-custom-box" hidden>Nama gaya<input id="mediaai-custom" maxlength="150"></label>
+        <label>Arahan<textarea id="mediaai-prompt" maxlength="1200" rows="3"></textarea></label>
+        <label id="mediaai-duration-box" hidden>Durasi<select id="mediaai-duration"><option>5</option><option>10</option></select></label>
+        <p class="hint">Pemrosesan menggunakan akun fal dan mengirim file yang dipilih ke provider. Tarif serta retensi mengikuti akun dan model.</p>
+        <button type="submit" class="primary" id="mediaai-submit">Proses media</button>
+        <p id="mediaai-status" class="hint" role="status"></p>
+      </form>
+      <section class="panel">
+        <h2>Hasil</h2><div id="mediaai-preview" class="character-monitor"><p>Hasil proyek akan tampil di sini.</p></div>
+        <div class="workspace-actions"><a id="mediaai-download" hidden>Unduh hasil</a><button id="mediaai-editor" type="button" hidden>Buka di Editor AI</button></div>
+      </section>
+    </div>
+    <div class="workspace composer" id="prompt-workspace">
+      <div class="editor">
+        <section class="panel prompt-panel" aria-labelledby="prompt-heading">
+          <div class="section-header composer-top">
+            <h2 id="prompt-heading">Composer video</h2>
+            <button type="button" id="queue-button">Antrean</button>
+          </div>
+          <form id="prompt-form">
+            <div class="source-switch" aria-label="Bahan video">
+              <button type="button" id="source-idea" aria-pressed="true">Ide ke video</button>
+              <button type="button" id="source-script" aria-pressed="false">Naskah ke video</button>
+            </div>
+            <label for="production-prompt" class="sr-only" id="production-label">Ceritakan video yang kamu inginkan</label>
+            <textarea id="production-prompt" rows="6" minlength="8" maxlength="5000" required
+              placeholder="Buat video 30 detik untuk YouTube Shorts tentang cara menanam daun bawang dari sisa dapur. Pakai bahasa Indonesia, narasi hangat, dan akhiri dengan satu langkah yang bisa langsung dicoba."></textarea>
+            <div class="composer-links">
+              <button type="button" id="choose-elements">Tambah elemen</button>
+              <input type="file" id="composer-elements" accept="video/mp4,video/quicktime,.mkv,.webm,image/png,image/jpeg,image/webp,audio/*" multiple hidden>
+              <button type="button" id="prompt-example">Isi contoh</button>
+            </div>
+            <ul id="elements-list" class="elements-list" hidden></ul>
+            <div class="composer-settings">
+              <label>Jenis konten<select id="composer-format">
+                <option value="">Dari prompt</option><option value="fyi">FYI singkat</option><option value="documentary">Dokumenter</option>
+                <option value="talking">Talking head</option><option value="podcast">Podcast</option><option value="storytelling">Storytelling</option>
+                <option value="review">Review</option><option value="explainer">Video penjelasan</option>
+              </select></label>
+              <label>Bahasa<select id="composer-language"><option value="">Dari prompt</option><option value="id">Indonesia</option><option value="en">Inggris</option></select></label>
+              <label>Durasi (detik)<input id="composer-seconds" type="number" min="10" max="3600" step="1" placeholder="Otomatis"></label>
+              <label>Rasio<select id="composer-aspect"><option value="">Otomatis</option><option value="portrait">Vertikal · 9:16</option><option value="landscape">Horizontal · 16:9</option><option value="square">Persegi · 1:1</option></select></label>
+              <label>Suara<select id="composer-voice"><option value="">Otomatis</option><option value="female">Perempuan</option><option value="male">Laki-laki</option></select></label>
+              <label>Subtitle<select id="composer-caption"><option value="">Otomatis</option><option value="bold">Tebal dengan outline</option><option value="minimal">Minimal</option><option value="separate">Trek terpisah</option></select></label>
+              <label>Sumber footage<select id="composer-footage"><option value="auto">Otomatis</option><option value="images">AI cari gambar online</option><option value="uploads">Unggahan saja</option><option value="graphics">Unggahan &amp; grafis</option></select></label>
+            </div>
+            <div class="composer-links quick-formats">
+              <button type="button" id="short-vertical">Short vertikal</button>
+              <button type="button" id="short-horizontal">Short horizontal</button>
+            </div>
+            <div class="prompt-actions">
+              <button type="button" id="make-script" disabled>Buat naskah</button>
+              <button type="submit" class="primary" id="produce" disabled>Buat video</button>
+            </div>
+          </form>
+          <p class="hint" id="prompt-readiness"></p>
+          <p class="hint" id="prompt-visuals"></p>
+        </section>
+      </div>
+      <aside class="output" aria-label="Hasil produksi otomatis">
+        <section class="panel" aria-labelledby="prompt-result-heading">
+          <div class="section-header"><h2 id="prompt-result-heading">Pratinjau</h2><span class="hint" id="preview-shape">9:16</span></div>
+          <div id="prompt-progress" role="status" aria-live="polite" hidden><p></p><progress max="100"></progress></div>
+          <div id="prompt-empty">
+            <div class="empty-preview" id="composer-empty-frame"><img src="/composer-preview.webp" alt="Contoh video gerhana bulan yang dibuat di Astrine"><small class="example-caption">Contoh pratinjau · 9:16</small></div>
+          </div>
+          <p id="prompt-error" class="notice" role="alert" hidden></p>
+          <button type="button" id="prompt-retry" hidden>Coba lagi</button>
+          <div id="prompt-preview" hidden></div>
+          <div id="prompt-files" hidden></div>
+          <div id="prompt-notes" class="hint" hidden></div>
+          <details id="script-view" hidden>
+            <summary>Lihat naskah</summary>
+            <textarea id="result-script" rows="7" readonly aria-label="Naskah hasil"></textarea>
+            <button type="button" id="use-script">Pakai naskah ini</button>
+          </details>
+          <button type="button" id="open-produced" hidden>Buka proyek di editor</button>
+        </section>
+      </aside>
+    </div>
+    <div class="workspace" id="manual-workspace" hidden>
+      <div class="editor">
+        <section class="panel" aria-labelledby="project-heading">
+          <div class="section-header">
+            <h2 id="project-heading">Brief proyek</h2>
+            <button type="button" class="quiet" id="demo">Muat contoh</button>
+          </div>
+          <div class="project-fields">
+            <label class="wide">Judul proyek<input id="project-name" maxlength="180" placeholder="Misalnya, Sungai di tengah kota"></label>
+            <label>Format
+              <select id="project-format">
+                <option value="documentary">Dokumenter</option>
+                <option value="talking">Talking head</option>
+                <option value="review">Review</option>
+                <option value="explainer">Video penjelasan</option>
+                <option value="fyi">FYI singkat</option><option value="podcast">Podcast</option><option value="storytelling">Storytelling</option>
+              </select>
+            </label>
+            <label>Target (menit)<input id="project-minutes" type="number" min="1" max="60" step="1"></label>
+            <label>Bahasa<select id="project-language"><option value="id">Indonesia</option><option value="en">Inggris</option></select></label>
+            <label>Rasio<select id="project-aspect"><option value="landscape">16:9 · Lanskap</option><option value="portrait">9:16 · Vertikal</option><option value="square">1:1 · Persegi</option></select></label>
+            <label class="wide">Topik dan sudut pandang<textarea id="project-brief" rows="2" maxlength="5000" placeholder="Apa yang ingin penonton pahami setelah menonton?"></textarea></label>
+          </div>
+          <details id="brief-details">
+            <summary>Referensi dan hasil uji</summary>
+            <label>Catatan sumber atau hasil uji<textarea id="project-sources" rows="3" maxlength="16000" placeholder="Tempel fakta, kutipan, catatan pengujian, dan tautan pendukung."></textarea></label>
+            <p class="hint">AI memakai teks yang kamu masukkan. Tempel bagian penting dari sumber yang ingin dipakai.</p>
+          </details>
+        </section>
+
+        <section class="panel" aria-labelledby="chapter-heading">
+          <div class="section-header">
+            <div><h2 id="chapter-heading">Urutan bab</h2><p id="timeline-summary"></p></div>
+            <button type="button" id="add-chapter">Tambah bab</button>
+          </div>
+          <nav aria-label="Linimasa bab" id="timeline"></nav>
+          <div id="timeline-tracks" aria-label="Track bab"></div>
+          <div class="timeline-scrub" id="timeline-scrub" hidden>
+            <label for="playhead">Posisi pratinjau</label>
+            <input type="range" id="playhead" min="0" max="1" step="0.01" value="0">
+            <output id="playhead-time" for="playhead">00:00</output>
+          </div>
+          <div id="chapter-actions">
+            <button type="button" id="template">Terapkan struktur format</button>
+            <div>
+              <button type="button" id="chapter-up" aria-label="Geser bab ke kiri">←</button>
+              <button type="button" id="chapter-down" aria-label="Geser bab ke kanan">→</button>
+              <button type="button" id="remove-chapter">Hapus bab</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="script-heading">
+          <div class="section-header">
+            <div><h2 id="script-heading">Editor bab</h2><p id="word-count"></p></div>
+            <button type="button" id="write-chapter">Tulis bab dengan AI</button>
+          </div>
+          <div class="chapter-fields">
+            <label>Judul bab<input id="chapter-title" maxlength="180"></label>
+            <label>Target (detik)<input id="chapter-seconds" type="number" min="1" max="1200" step="1"></label>
+          </div>
+          <label>Naskah<textarea id="chapter-script" rows="6" maxlength="20000" placeholder="Tulis naskah atau tempel narasi untuk bab ini."></textarea></label>
+          <p class="hint" id="ai-hint"></p>
+          <details id="visual-details">
+            <summary>Visual dan rekaman</summary>
+            <label>Arahan visual<textarea id="chapter-visual" rows="3" maxlength="4000" placeholder="Misalnya, potong ke gambar lebar saat narasi masuk."></textarea></label>
+            <label>Kata kunci video stok<input id="chapter-stock" maxlength="150" placeholder="Misalnya, urban river aerial"></label>
+            <div class="asset-fields">
+              <div><label>Footage atau gambar<input id="chapter-footage" type="file" accept=".mp4,.mov,.mkv,.webm,.png,.jpg,.jpeg,.webp"></label><div id="footage-file" class="asset-name"></div></div>
+              <div><label>Audio bab<input id="chapter-audio" type="file" accept=".mp3,.wav,.m4a,.aac,.flac,.ogg"></label><div id="audio-file" class="asset-name"></div></div>
+            </div>
+            <div class="edit-controls">
+              <label>Mulai footage (detik)<input id="chapter-trim_start" type="number" min="0" max="3600" step="0.1"></label>
+              <label>Akhir footage (detik)<input id="chapter-trim_end" type="number" min="0" max="3600" step="0.1" placeholder="Akhir file"></label>
+              <label>Kecepatan footage<input id="chapter-speed" type="number" min="0.5" max="2" step="0.05"></label>
+              <label>Isi bingkai<select id="chapter-fit"><option value="crop">Penuhi · pangkas</option><option value="contain">Tampilkan utuh</option></select></label>
+              <label>Transisi bab<select id="chapter-transition"><option value="cut">Potong langsung</option><option value="fade">Fade masuk dan keluar</option></select></label>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <aside class="output" aria-label="Pratinjau dan ekspor">
+        <section class="panel">
+          <div class="section-header"><h2>Pratinjau</h2><span id="preview-ratio" class="hint"></span></div>
+          <div id="preview"></div>
+          <p id="preview-label" class="hint"></p>
+        </section>
+        <section class="panel" aria-labelledby="export-heading">
+          <div class="section-header"><h2 id="export-heading">Ekspor</h2></div>
+          <div class="presets" aria-label="Preset ekspor">
+            <button type="button" data-preset="script">Naskah saja</button>
+            <button type="button" data-preset="music">Musik saja</button>
+            <button type="button" data-preset="complete">Video lengkap</button>
+          </div>
+          <fieldset id="outputs">
+            <legend>Pilih hasil</legend>
+            <label><input type="checkbox" value="script" checked> Naskah <small>MD</small></label>
+            <label><input type="checkbox" value="storyboard"> Storyboard <small>MD</small></label>
+            <label><input type="checkbox" value="music"> Musik <small>MP3</small></label>
+            <label><input type="checkbox" value="audio"> Track suara <small>MP3</small></label>
+            <label><input type="checkbox" value="subtitle"> Subtitle <small>SRT</small></label>
+            <label><input type="checkbox" value="video"> Video <small>MP4</small></label>
+          </fieldset>
+          <label>Cakupan<select id="scope"><option value="all">Semua bab</option><option value="chapter">Bab terpilih</option></select></label>
+          <div id="voice-settings" hidden>
+            <label>Sumber suara
+              <select id="voice"><option value="none">Audio unggahan bila ada</option><option value="recorded">Audio kamera / unggahan</option><option value="female">Voice-over otomatis · perempuan</option><option value="male">Voice-over otomatis · laki-laki</option></select>
+            </label>
+            <p class="hint">Audio bab yang diunggah diprioritaskan. Voice-over otomatis perlu internet.</p>
+          </div>
+          <label class="check" id="mix-field" hidden><input type="checkbox" id="mix"> Campur musik ke dalam video</label>
+          <div id="music-settings" hidden>
+            <label>Musik latar<select id="mood"><option value="ambient">Ambient · lembut</option><option value="cinematic">Sinematik · dramatis</option><option value="bright">Cerah · energik</option><option value="upload">Unggah musik sendiri</option></select></label>
+            <div id="music-upload" hidden><label>File musik<input id="project-bgm" type="file" accept=".mp3,.wav,.m4a,.aac,.flac,.ogg"></label><div id="bgm-file" class="asset-name"></div></div>
+          </div>
+          <div id="stocks" hidden>
+            <label class="check"><input type="checkbox" id="stock"> Isi footage kosong dari stok</label>
+            <p class="hint" id="stock-hint"><a href="https://www.pexels.com/" target="_blank" rel="noopener">Footage oleh Pexels</a><span></span></p>
+          </div>
+          <details>
+            <summary>Pengaturan audio dan subtitle</summary>
+            <div class="edit-controls">
+              <label>Volume narasi (%)<input id="voice-volume" type="number" min="0" max="200" value="100"></label>
+              <label>Kecepatan voice-over<input id="voice-speed" type="number" min="0.5" max="2" step="0.05" value="1"></label>
+              <label>Volume musik (%)<input id="music-volume" type="number" min="0" max="100" value="15"></label>
+              <label>Subtitle MP4<select id="caption-placement"><option value="separate">Track subtitle</option><option value="bottom">Cetak · bawah</option><option value="middle">Cetak · tengah</option><option value="top">Cetak · atas</option></select></label>
+              <label>Font subtitle<select id="caption-font"><option>Arial</option><option>Georgia</option><option>Consolas</option></select></label>
+              <label>Ukuran subtitle<input id="caption-size" type="number" min="12" max="42" value="16"></label>
+              <label>Warna teks<input id="caption-color" type="color" value="#ffffff"></label>
+              <label>Warna garis<input id="caption-outline" type="color" value="#000000"></label>
+              <label>Tebal garis<input id="caption-width" type="number" min="0" max="6" step="0.5" value="2"></label>
+              <label class="check"><input id="caption-box" type="checkbox"> Latar subtitle</label>
+            </div>
+            <div class="workspace-actions"><button type="button" id="voice-preview">Pratinjau suara</button></div>
+            <audio id="voice-sample" controls hidden></audio>
+            <p id="voice-preview-status" class="hint" role="status"></p>
+          </details>
+          <div class="export-actions">
+            <button type="button" class="primary" id="export">Mulai ekspor</button>
+            <button type="button" id="write-all">Tulis semua bab dengan AI</button>
+          </div>
+          <p class="hint" id="render-hint" hidden></p>
+        </section>
+        <section class="panel" aria-labelledby="result-heading">
+          <div class="section-header"><h2 id="result-heading">Hasil terakhir</h2></div>
+          <div id="job-progress" role="status" aria-live="polite" hidden><p></p><progress max="100"></progress></div>
+          <p id="result-empty" class="hint">File siap unduh akan muncul di sini.</p>
+          <ul id="result-files"></ul>
+          <div id="result-notes"></div>
+        </section>
+      </aside>
+    </div>
+    <div class="agent-workspace" id="agent-workspace" hidden>
+      <div class="cut-toolbar">
+        <div class="cut-toolbar-title"><span class="cut-mark" aria-hidden="true"></span><strong>Astrine Edit</strong><span id="cut-project"></span><span id="cut-save-state" role="status"></span></div>
+        <div class="cut-actions">
+          <button type="button" id="filmcraft-switch" aria-pressed="false">Kontrol Astrine</button>
+          <button type="button" id="cut-undo" title="Urungkan (Ctrl+Z)">Urungkan</button>
+          <button type="button" id="cut-redo" title="Ulangi (Ctrl+Shift+Z)">Ulangi</button>
+          <button type="button" id="cut-theme" aria-pressed="false">Ikuti tema</button>
+          <button type="button" class="primary" id="agent-export">Ekspor MP4</button>
+        </div>
+      </div>
+      <aside class="panel agent-brief">
+        <div class="cut-panel-title"><h2>Agent</h2><span id="cut-model-state"></span></div>
+        <div id="cut-conversation" aria-live="polite"></div>
+        <p class="hint" id="agent-status" role="status"></p>
+        <div id="agent-review" hidden>
+          <h2>Draf Agent</h2>
+          <p id="agent-summary"></p>
+          <div class="workspace-actions"><button type="button" class="primary" id="agent-apply">Terapkan draf</button><button type="button" id="agent-discard">Buang draf</button></div>
+        </div>
+        <form id="agent-form">
+          <details id="agent-script-box">
+            <summary>Naskah sumber</summary>
+            <label>Impor dokumen<input type="file" id="agent-document" accept=".pdf,.docx,.txt,.md,.fountain"></label>
+            <label>Naskah<textarea id="agent-script" rows="6" maxlength="16000" placeholder="Tempel naskah atau biarkan kosong untuk menyunting bab aktif dalam proyek."></textarea></label>
+          </details>
+          <label>Apa yang ingin diedit?
+            <textarea id="agent-instruction" rows="5" required maxlength="2500" placeholder="Cocokkan naskah dengan footage. Pangkas klip pembuka menjadi 4 detik dan pakai fade untuk penutup."></textarea>
+          </label>
+          <button class="primary" id="agent-generate" type="submit">Kirim instruksi</button>
+        </form>
+      </aside>
+      <section class="panel filmcraft-workbench" id="filmcraft-workbench">
+        <div class="workspace-actions">
+          <button type="button" class="primary" id="filmcraft-send">Kirim linimasa ke FilmCraft</button>
+          <label>Impor hasil render<input id="filmcraft-return" type="file" multiple accept=".mp4,.mov,.mkv,.webm,.png,.jpg,.jpeg,.webp,.wav,.mp3,.m4a"></label>
+        </div>
+        <p class="hint" id="filmcraft-status" role="status">Gunakan menu FilmCraft untuk menyunting dan mengekspor.</p>
+        <iframe id="filmcraft-editor" title="Linimasa FilmCraft"></iframe>
+      </section>
+      <div class="agent-workbench" id="astrine-workbench" hidden>
+        <div class="cut-top">
+        <section class="panel agent-viewer">
+          <div class="cut-panel-title"><h2>Monitor</h2><span id="agent-monitor-label" class="hint"></span></div>
+          <div id="agent-monitor"></div>
+          <div class="cut-transport">
+            <output id="cut-clock">00:00.0</output>
+            <div>
+              <button type="button" id="cut-prev" title="Bab sebelumnya" aria-label="Bab sebelumnya">|◀</button>
+              <button type="button" id="cut-play" aria-label="Putar linimasa">▶</button>
+              <button type="button" id="cut-next" title="Bab berikutnya" aria-label="Bab berikutnya">▶|</button>
+            </div>
+            <output id="cut-total">00:00.0</output>
+          </div>
+          <label class="sr-only" for="cut-seek">Posisi linimasa</label><input id="cut-seek" type="range" min="0" max="1" step="0.05" value="0">
+        </section>
+        <section class="panel cut-inspector">
+          <div class="cut-panel-title"><h2>Inspector</h2><span id="cut-selection"></span></div>
+          <div id="cut-inspector-tabs" aria-label="Pengaturan klip">
+            <button type="button" data-view="edit" aria-pressed="true">Klip</button>
+            <button type="button" data-view="audio" aria-pressed="false">Audio</button>
+            <button type="button" data-view="color" aria-pressed="false">Warna</button>
+            <button type="button" data-view="text" aria-pressed="false">Naskah</button>
+          </div>
+          <fieldset id="cut-fields">
+            <div data-pane="edit">
+              <label>Judul<input data-field="title" maxlength="180"></label>
+              <label>Footage<select id="cut-footage" data-field="footage"></select></label>
+              <label>Gambar overlay V2<select id="cut-overlay" data-field="overlay"></select></label>
+              <div class="cut-pair"><label>Posisi V2<select data-field="overlay_position"><option value="top-right">Kanan atas</option><option value="top-left">Kiri atas</option><option value="bottom-right">Kanan bawah</option><option value="bottom-left">Kiri bawah</option><option value="center">Tengah</option></select></label><label>Skala V2 (%)<input data-field="overlay_scale" type="number" min="5" max="100" step="1"></label></div>
+              <div class="cut-pair"><label>Masuk (dtk)<input data-field="trim_start" type="number" min="0" max="3600" step="0.05"></label><label>Keluar (dtk)<input data-field="trim_end" type="number" min="0.05" max="3600" step="0.05" placeholder="Akhir klip"></label></div>
+              <div class="cut-pair"><label>Durasi (dtk)<input data-field="seconds" type="number" min="1" max="1200" step="1"></label><label>Tempo<input data-field="speed" type="number" min="0.5" max="2" step="0.05"></label></div>
+              <label class="check"><input type="checkbox" data-field="duration_locked"> Kunci durasi bab</label>
+              <label>Bingkai<select data-field="fit"><option value="crop">Isi bingkai</option><option value="contain">Tampilkan utuh</option></select></label>
+              <label>Transisi<select data-field="transition"><option value="cut">Potong langsung</option><option value="fade">Fade masuk / keluar</option></select></label>
+            </div>
+            <div data-pane="audio" hidden>
+              <label>Audio bab<select id="cut-audio" data-field="audio"></select></label>
+              <label>Gain bab <output data-value="gain"></output><input type="range" data-field="gain" min="0" max="2" step="0.05"></label>
+              <label>Suara saat ekspor<select id="agent-voice"><option value="recorded">Audio kamera atau unggahan</option><option value="none">Audio unggahan bila ada</option><option value="female">Narasi AI · perempuan</option><option value="male">Narasi AI · laki-laki</option></select></label>
+            </div>
+            <div data-pane="color" hidden>
+              <label>Kecerahan <output data-value="brightness"></output><input type="range" data-field="brightness" min="0.5" max="1.5" step="0.05"></label>
+              <label>Kontras <output data-value="contrast"></output><input type="range" data-field="contrast" min="0.5" max="2" step="0.05"></label>
+              <label>Saturasi <output data-value="saturation"></output><input type="range" data-field="saturation" min="0" max="2" step="0.05"></label>
+              <button type="button" id="cut-reset-color">Pulihkan warna</button>
+            </div>
+            <div data-pane="text" hidden><label>Naskah bab<textarea data-field="script" maxlength="20000" rows="9"></textarea></label></div>
+          </fieldset>
+        </section>
+        </div>
+        <div class="agent-dock">
+          <section class="panel agent-library">
+            <div class="cut-panel-title"><h2>Media</h2><span class="hint" id="agent-media-count"></span><label class="cut-upload" for="agent-upload">+ Impor</label></div>
+            <input class="sr-only" id="agent-upload" type="file" multiple accept=".mp4,.mov,.mkv,.webm,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.aac,.flac,.ogg">
+            <label class="sr-only" for="cut-media-search">Cari media</label><input id="cut-media-search" type="search" placeholder="Cari media">
+            <div id="agent-media"></div>
+            <label id="agent-label-field" hidden>Label media terpilih<input id="agent-media-label" maxlength="120" placeholder="Contoh, aerial hutan saat matahari terbit"></label>
+            <button type="button" class="quiet" id="agent-remove-media" hidden>Lepas dari pustaka</button>
+          </section>
+          <section class="panel agent-timeline">
+            <div class="cut-panel-title"><h2>Linimasa</h2><span class="hint" id="agent-timeline-status"></span></div>
+            <div class="cut-timeline-tools">
+              <button type="button" id="cut-add">+ Bab</button>
+              <button type="button" id="cut-duplicate">Duplikat</button>
+              <button type="button" id="cut-left" aria-label="Geser bab ke kiri">←</button><button type="button" id="cut-right" aria-label="Geser bab ke kanan">→</button>
+              <button type="button" id="cut-split" title="Belah video di posisi playhead">Belah</button><button type="button" id="cut-delete">Hapus</button>
+              <button type="button" id="cut-manual-link">Editor per bab</button>
+              <button type="button" id="cut-fit" aria-pressed="false">Muat seluruh</button>
+              <label>Zoom<input id="cut-zoom" type="range" min="3" max="32" value="10"></label>
+            </div>
+            <div id="agent-tracks"></div>
+            <div class="cut-timeline-footer"><span id="agent-scene-detail"></span><span id="cut-export-status" role="status"></span><a id="cut-download" hidden>Unduh MP4</a><button type="button" id="agent-manual" hidden>Buka di editor</button></div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <section id="production-workspace" class="production-workspace" hidden aria-label="Pengaturan produksi">
+      <iframe id="production-controls" title="Pengaturan dan antrean produksi"></iframe>
+    </section>
+    <section class="panel tool-page" id="document-workspace" hidden aria-labelledby="document-heading">
+      <div><h2 id="document-heading">Impor naskah</h2><p class="hint">Buka PDF teks, DOCX, TXT, Markdown, atau Fountain hingga 20 MB.</p></div>
+      <label>Dokumen<input id="document-file" type="file" accept=".pdf,.docx,.txt,.md,.fountain"></label>
+      <p class="hint" id="document-status" role="status"></p>
+      <label>Teks dokumen<textarea id="document-text" rows="14" placeholder="Unggah file atau tempel naskah di sini."></textarea></label>
+      <div class="workspace-actions"><button type="button" id="document-brief">Jadikan brief untuk AI</button><button type="button" class="primary" id="document-script">Lanjut ke produksi video</button></div>
+    </section>
+    <template id="character-template">
+      <div class="editor">
+        <section class="panel">
+          <h2 data-ref="library"></h2>
+          <label>Profil tersimpan<select data-ref="profile"></select></label>
+          <form class="workspace-actions" data-ref="create"><label>Nama profil<input data-ref="name" required maxlength="100"></label><button>Buat profil</button></form>
+          <div class="editor" data-ref="uploads" hidden>
+            <label data-kind="model live2d">Berkas model dan tekstur<input data-ref="model" type="file" multiple></label>
+            <label data-kind="model live2d">Folder paket model<input data-ref="folder" type="file" webkitdirectory multiple></label>
+            <label data-kind="photo">Foto wajah<input data-ref="face" type="file" accept=".png,.jpg,.jpeg,.webp"></label>
+            <label data-kind="photo">Foto seluruh badan<input data-ref="body" type="file" accept=".png,.jpg,.jpeg,.webp"></label>
+            <label data-ref="entry-label">Aset aktif<select data-ref="entry"></select></label>
+            <p class="hint" data-ref="format-help"></p>
+          </div>
+          <p class="hint" data-ref="library-status" role="status"></p>
+        </section>
+        <section class="panel">
+          <div class="section-header"><h2>Performa</h2><button type="button" class="quiet" data-ref="chapter-script">Ambil naskah bab</button></div>
+          <label>Narasi<textarea data-ref="script" rows="6" maxlength="3000" placeholder="Tulis atau tempel narasi yang akan dibacakan."></textarea></label>
+          <label>Arahan gerak untuk AI<textarea data-ref="direction" rows="2" maxlength="500" placeholder="Sapa penonton, lalu jelaskan dengan tenang."></textarea></label>
+          <div class="edit-controls">
+            <label>Bahasa<select data-ref="language"><option value="id">Indonesia</option><option value="en">Inggris</option></select></label>
+            <label>Suara<select data-ref="voice"><option value="female">Perempuan</option><option value="male">Laki-laki</option></select></label>
+            <label>Rasio<select data-ref="ratio"><option value="portrait">9:16 · Vertikal</option><option value="landscape">16:9 · Lanskap</option><option value="square">1:1 · Persegi</option></select></label>
+          </div>
+          <div class="workspace-actions"><button type="button" data-ref="preview">Lihat aset</button><button type="button" class="primary" data-ref="render">Buat MP4</button></div>
+          <p class="hint" data-ref="status" role="status"></p>
+        </section>
+      </div>
+      <aside class="output"><section class="panel">
+        <h2>Monitor</h2>
+        <div class="edit-controls" data-kind="model">
+          <label>Sudut horizontal (°)<input data-camera="azimuth" type="range" min="-180" max="180" value="0"></label>
+          <label>Sudut vertikal (°)<input data-camera="elevation" type="range" min="-75" max="75" value="0"></label>
+          <label>Jarak kamera<input data-camera="distance" type="range" min="2" max="8" step="0.1" value="3.9"></label>
+          <button type="button" data-ref="reset-camera">Reset kamera</button>
+        </div>
+        <div class="character-monitor" data-ref="monitor"><p>Pilih aset untuk membuka pratinjau.</p></div>
+        <div class="workspace-actions" data-ref="result" hidden>
+          <a data-ref="download">Unduh MP4</a>
+          <button type="button" data-ref="use">Pakai di bab aktif</button>
+        </div>
+      </section></aside>
+    </template>
+    <div class="workspace" id="live2d-workspace" hidden></div>
+    <div class="workspace" id="model-workspace" hidden></div>
+    <div class="workspace" id="photo-workspace" hidden></div>
+    <section class="panel tool-page" id="appearance-workspace" hidden>
+      <h2>Preferensi tampilan</h2>
+      <div class="edit-controls">
+        <label>Tema<select id="appearance-theme">
+          <option value="light">Terang · Putih</option><option value="dark">Gelap · Hitam</option>
+          <option value="mist">Kabut · Hijau pucat</option><option value="sand">Pasir · Hangat</option>
+          <option value="lavender">Lavender · Ungu pucat</option><option value="ink">Tinta · Biru gelap</option>
+          <option value="system">Ikuti perangkat</option>
+        </select></label>
+        <label>Font<select id="appearance-font">
+          <optgroup label="Sans serif">
+            <option value="sans">Segoe UI</option><option value="arial">Arial</option><option value="calibri">Calibri</option>
+            <option value="tahoma">Tahoma</option><option value="verdana">Verdana</option><option value="trebuchet">Trebuchet MS</option>
+            <option value="segoe-variable">Segoe UI Variable</option><option value="bahnschrift">Bahnschrift</option><option value="corbel">Corbel</option><option value="candara">Candara</option><option value="franklin">Franklin Gothic</option><option value="lucida">Lucida Sans</option>
+          </optgroup>
+          <optgroup label="Serif"><option value="serif">Georgia</option><option value="cambria">Cambria</option><option value="times">Times New Roman</option><option value="palatino">Palatino Linotype</option><option value="garamond">Garamond</option><option value="book-antiqua">Book Antiqua</option></optgroup>
+          <optgroup label="Monospace"><option value="mono">Consolas</option><option value="courier">Courier New</option><option value="lucida-console">Lucida Console</option><option value="cascadia">Cascadia Mono</option></optgroup>
+        </select></label>
+        <label>Warna aksen<input id="appearance-accent" type="color" value="#007f78"></label>
+      </div>
+      <div class="workspace-actions"><button type="button" id="appearance-reset">Pulihkan bawaan</button></div>
+      <p class="hint">Preferensi disimpan di browser ini.</p>
+    </section>
+    </div>
+    </div>
+  </main>
+  <dialog id="queue-dialog">
+    <div class="section-header"><h2>Antrean Astrine</h2><form method="dialog"><button>Tutup</button></form></div>
+    <ul id="queue-list"></ul>
+  </dialog>
+</body>
+</html>
