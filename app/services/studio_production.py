@@ -1,4 +1,4 @@
-"""Prepare chapter media and hand it to MoneyPrinterTurbo's revision renderer."""
+"""Prepare chapter media and render chapter videos for Astrine Studio."""
 
 import hashlib
 import html
@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import textwrap
 from pathlib import Path
+from threading import Lock
 from urllib.parse import urlencode, urljoin, urlsplit
 from uuid import UUID
 
@@ -131,7 +132,22 @@ def ffmpeg(*arguments, timeout=1800, cwd=None):
         raise ValueError(f"FFmpeg gagal memproses media. {error[-1] if error else 'Cek format file sumber.'}")
 
 
+PROBE_CACHE = {}
+PROBE_LOCK = Lock()
+
+
 def probe(path):
+    path = Path(path).resolve()
+    try:
+        stat = path.stat()
+    except OSError:
+        stat = None
+    key = (str(path), stat.st_mtime_ns, stat.st_size) if stat else None
+    if key:
+        with PROBE_LOCK:
+            cached = PROBE_CACHE.get(key)
+        if cached:
+            return cached
     result = subprocess.run([
         "ffprobe", "-v", "error", "-protocol_whitelist", "file,pipe",
         "-format_whitelist", PREPARED_FORMATS, "-show_entries",
@@ -143,25 +159,26 @@ def probe(path):
     seconds = float(info.get("format", {}).get("duration", 0))
     if not math.isfinite(seconds) or seconds <= 0:
         raise ValueError("Durasi file sumber tidak dapat dibaca.")
-    return seconds, info.get("streams", [])
+    value = (seconds, info.get("streams", []))
+    if key:
+        with PROBE_LOCK:
+            if len(PROBE_CACHE) >= 256:
+                PROBE_CACHE.clear()
+            PROBE_CACHE[key] = value
+    return value
 
 
 def title_card(title, size, image):
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
 
     width, height = size
     canvas = Image.new("RGB", size, "#141313")
     draw = ImageDraw.Draw(canvas)
-    font_dir = Path(os.getenv("WINDIR", "C:/Windows")) / "Fonts"
-    font_path = (font_dir / "arialbd.ttf") if os.name == "nt" else "DejaVuSans-Bold.ttf"
     font_size = min(size) // 13
-    try:
-        font = ImageFont.truetype(str(font_path), font_size)
-    except OSError:
-        font = ImageFont.load_default(size=font_size)
+    face = studio_graphics.font(font_size, True)
     lines = textwrap.fill(" ".join(title.split()) or "Bab tanpa judul", width=min(32, width // (font_size * 3 // 5)))
     draw.rectangle((width * .10, height * .19, width * .18, height * .20), fill="#f3ae79")
-    draw.multiline_text((width * .10, height * .5), lines, anchor="lm", fill="#f7f4ef", font=font, spacing=10)
+    draw.multiline_text((width * .10, height * .5), lines, anchor="lm", fill="#f7f4ef", font=face, spacing=10)
     canvas.save(image)
 
 
@@ -378,24 +395,31 @@ def download_stock(url, target, *, photo=False):
                 continue
             if response.status_code != 200:
                 break
-            with target.open("wb") as handle:
-                size = 0
-                for block in response.iter_content(1024 * 1024):
-                    size += len(block)
-                    if size > (16 if photo else 128) * 1024 * 1024:
-                        raise ValueError("Ukuran media stok melebihi batas.")
-                    handle.write(block)
-            if photo and size:
-                from PIL import Image, ImageOps
-                try:
-                    with Image.open(target) as source:
-                        if source.width * source.height > 24_000_000:
-                            return False
-                        normalized = ImageOps.exif_transpose(source).convert("RGB")
-                    normalized.save(target, format="JPEG", quality=90)
-                except (OSError, Image.DecompressionBombError):
+            temporary = target.with_name(target.name + ".part")
+            try:
+                with temporary.open("wb") as handle:
+                    size = 0
+                    for block in response.iter_content(1024 * 1024):
+                        size += len(block)
+                        if size > (16 if photo else 128) * 1024 * 1024:
+                            raise ValueError("Ukuran media stok melebihi batas.")
+                        handle.write(block)
+                if not size:
                     return False
-            return size > 0
+                if photo:
+                    from PIL import Image, ImageOps
+                    try:
+                        with Image.open(temporary) as source:
+                            if source.width * source.height > 24_000_000:
+                                return False
+                            normalized = ImageOps.exif_transpose(source).convert("RGB")
+                        normalized.save(temporary, format="JPEG", quality=90)
+                    except (OSError, Image.DecompressionBombError):
+                        return False
+                os.replace(temporary, target)
+                return True
+            finally:
+                temporary.unlink(missing_ok=True)
     return False
 
 

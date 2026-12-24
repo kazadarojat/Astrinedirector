@@ -3,7 +3,7 @@ const cutDefaults = {trim_start: 0, trim_end: null, speed: 1, fit: "crop", trans
 const cutMediaLengths = new Map();
 const cutPast = [], cutFuture = [];
 let cutTime = 0, cutPlaying = false, cutFrame, cutClockStart, cutPositionStart, cutWidths = [];
-let cutFit = false;
+let cutFit = false, cutControlKey = "";
 
 const cutRows = () => agentDraft?.chapters || project?.chapters || [];
 const cutOffset = (index) => cutRows().slice(0, index).reduce((total, row) => total + row.seconds, 0);
@@ -58,9 +58,16 @@ function cutRefreshControls() {
   $("cut-right").disabled = $("cut-next").disabled = disabled || agentScene + 1 >= rows.length;
   $("cut-play").disabled = $("cut-seek").disabled = !row;
   const inside = row && Math.round(cutTime - cutOffset(agentScene));
+  cutControlKey = agentScene + ":" + (inside ?? "");
   $("cut-split").disabled = disabled || $("cut-add").disabled || !cutVideo(row?.footage) || Boolean(row?.audio) ||
     !inside || inside >= row.seconds;
   $("cut-manual-link").disabled = Boolean(agentDraft);
+}
+
+function cutRefreshPlaybackControls() {
+  const row = cutRows()[agentScene];
+  const key = agentScene + ":" + (row ? Math.round(cutTime - cutOffset(agentScene)) : "");
+  if (key !== cutControlKey) cutRefreshControls();
 }
 
 function cutRenderInspector() {
@@ -104,7 +111,6 @@ function cutSeekDisplay(follow = false) {
       }
     }
   }
-  cutRefreshControls();
 }
 
 function cutPause() {
@@ -192,6 +198,7 @@ function cutSeek(seconds, follow = false) {
     selectAgentScene(destination, "visual", true);
   }
   cutSeekDisplay(follow);
+  cutRefreshPlaybackControls();
   cutSyncPlayers();
 }
 
@@ -336,6 +343,7 @@ function cutBuildTimeline() {
   timeline.replaceChildren(stack);
   const row = rows[agentScene];
   $("agent-scene-detail").textContent = row ? (row.title || "Bab " + (agentScene + 1)) + " · " + row.seconds + " dtk" : "";
+  cutRefreshControls();
   cutSeekDisplay();
 }
 

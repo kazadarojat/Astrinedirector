@@ -1,6 +1,6 @@
 # OpenAI - ChatGPT (Native OAuth)
 
-This optional provider registers MoneyPrinterTurbo using OpenAI's official
+This optional provider registers Astrine Studio using OpenAI's official
 [Sign in with ChatGPT flow](https://developers.openai.com/siwc/token-sharing-open-source/sign-in).
 Select **OpenAI - ChatGPT (Native OAuth)** explicitly in LLM settings. Its
 configuration ID is `openai_chatgpt`; it uses the authorized ChatGPT plan through
@@ -26,7 +26,7 @@ Native sign-in, cancellation and disconnect never modify device-flow credentials
 
 ## Local sign-in
 
-1. Run MoneyPrinterTurbo and select **OpenAI - ChatGPT (Native OAuth)**.
+1. Run Astrine Studio and select **OpenAI - ChatGPT (Native OAuth)**.
 2. Choose **Continue with ChatGPT**, then open the OpenAI authorization page.
 3. Sign in and authorize this application. The browser returns to a temporary
    `http://127.0.0.1:<port>/auth/callback` listener owned by the Python process.

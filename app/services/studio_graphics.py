@@ -1,9 +1,12 @@
 """Render original motion graphics and cover art for prompt-based projects."""
 
+from functools import lru_cache
 from pathlib import Path
 import os
 
 from PIL import Image, ImageColor, ImageDraw, ImageFont
+
+from app import paths
 
 
 PALETTES = {
@@ -13,13 +16,23 @@ PALETTES = {
 }
 
 
+@lru_cache(maxsize=2)
+def _font_candidates(bold):
+    system = Path(os.getenv("WINDIR", "C:/Windows")) / "Fonts"
+    return (
+        paths.resource_directory("fonts") / ("BeVietnamPro-Bold.ttf" if bold else "BeVietnamPro-Medium.ttf"),
+        system / ("arialbd.ttf" if bold else "arial.ttf"),
+        Path("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"),
+    )
+
+
 def font(size, bold=False):
-    sysfonts = Path(os.getenv("WINDIR", "C:/Windows")) / "Fonts"
-    name = "arialbd.ttf" if bold else "arial.ttf"
-    try:
-        return ImageFont.truetype(str(sysfonts / name), size)
-    except OSError:
-        return ImageFont.load_default(size=size)
+    for candidate in _font_candidates(bold):
+        try:
+            return ImageFont.truetype(str(candidate), size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size=size)
 
 
 def fit_lines(draw, text, width, face):

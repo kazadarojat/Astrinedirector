@@ -1,6 +1,6 @@
 # Astrine Studio
 
-Astrine Studio adalah aplikasi lokal untuk menyiapkan naskah, musik, dan video per bab. Buka [Studio di localhost](http://127.0.0.1:18765/). Di Windows, jalankan kembali lewat **start-studio.bat**.
+Astrine Studio adalah aplikasi lokal untuk menyiapkan naskah, musik, dan video per bab. Buka [Studio di localhost](http://127.0.0.1:18765/). Di Windows, jalankan kembali lewat **start-studio.bat**; skrip ini menyalakan server lalu membuka Brave jika tersedia, atau browser bawaan.
 
 ## Composer
 
@@ -12,7 +12,7 @@ Astrine Studio adalah aplikasi lokal untuk menyiapkan naskah, musik, dan video p
 
 ## Produksi lanjutan
 
-Pilih **Produksi lanjutan** di sidebar Astrine untuk mengatur sumber footage, provider AI dan suara, Whisper, gaya subtitle, BGM, batch, impor/ekspor konfigurasi, antrean produksi, dan pengiriman ke platform. Alur ini memakai riwayat dan konfigurasi MoneyPrinterTurbo. Kredensial, lisensi, dan biaya mengikuti masing-masing provider.
+Pilih **Produksi lanjutan** di sidebar Astrine untuk mengatur sumber footage, provider AI dan suara, Whisper, gaya subtitle, BGM, batch, impor/ekspor konfigurasi, antrean produksi, dan pengiriman ke platform. Alur ini memakai riwayat dan konfigurasi mesin produksi internal. Kredensial, lisensi, dan biaya mengikuti masing-masing provider.
 
 Satu server di port 18765 menjalankan halaman Astrine, kontrol produksi, dan kedua kelompok rute di spesifikasi OpenAPI yang sama. [Dokumentasi API Astrine](http://127.0.0.1:18765/docs)
 
@@ -104,8 +104,8 @@ Saat memilih AI atau voice-over daring, teks yang relevan dikirim ke penyedia ya
 
 ## Dasar rancangan
 
-MoneyPrinterTurbo sudah menyediakan pipeline naskah, suara, materi, musik, dan render video. Studio menggunakan ulang konektor LLM, Edge TTS, dan mesin revisi adegan dari revisi upstream **7248b48**. Pemisahan per bab membuat naskah bisa ditinjau dulu dan memungkinkan ekspor satu komponen tanpa harus memulai render video. [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo)
+Studio memisahkan produksi menjadi dua lapis: engine **Produksi lanjutan** untuk naskah, suara, materi, musik, dan render, lalu lapisan Astrine Studio untuk proyek per bab, antrean, editor, dan karakter. Konektor LLM, Edge TTS, dan mesin revisi adegan memakai komponen MoneyPrinterTurbo (MIT, atribusi ada di `LICENSE-MoneyPrinterTurbo`) sebagai salah satu bagian dari aplikasi. Pemisahan per bab membuat naskah bisa ditinjau dulu dan memungkinkan ekspor satu komponen tanpa harus memulai render video. [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo)
 
 Linimasa bab menempatkan naskah, arahan visual, dan rekaman dalam satu urutan produksi. Referensi dokumenter dan catatan uji dimasukkan secara manual. Studio memberikan teks catatan tersebut ke model ketika diminta menulis naskah. [Premiere Text-Based Editing](https://helpx.adobe.com/uk/premiere/desktop/edit-projects/edit-video-using-text-based-editing/edit-sequences-using-text-based-editing.html)
 
-Studio menyiapkan media per bab dan memakai mesin FFmpeg upstream untuk merakitnya, mencampur audio, serta memakai ulang adegan yang hasilnya masih cocok. [FFmpeg concat](https://ffmpeg.org/faq.html#How-can-I-concatenate-video-files) · [FFmpeg amix](https://ffmpeg.org/ffmpeg-filters.html#amix)
+Studio menyiapkan media per bab dan memakai mesin FFmpeg lokal untuk merakitnya, mencampur audio, serta memakai ulang adegan yang hasilnya masih cocok. [FFmpeg concat](https://ffmpeg.org/faq.html#How-can-I-concatenate-video-files) · [FFmpeg amix](https://ffmpeg.org/ffmpeg-filters.html#amix)

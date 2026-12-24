@@ -1,4 +1,4 @@
-"""Local production workspace for the MoneyPrinterTurbo chapter renderer."""
+"""Astrine Studio local server and chapter production workspace."""
 
 import json
 import os
@@ -31,7 +31,7 @@ TOOLS = ROOT / ".studio-tools" / "bin"
 if TOOLS.is_dir():
     os.environ["PATH"] = str(TOOLS) + os.pathsep + os.environ["PATH"]
 
-import streamlit
+from starlette.concurrency import run_in_threadpool
 
 from app.asgi import application_lifespan, exception_handler, protect_generated_task_files, validation_exception_handler
 from app.models.exception import HttpException
@@ -51,8 +51,41 @@ AUTOMATIC = set()
 LOCK = RLock()
 FILE_LOCK = Lock()
 
-streamlit.config.set_option("theme.primaryColor", "#007f78")
-production = streamlit.App(Path(__file__).resolve().parents[1] / "webui" / "Main.py")
+class ProductionWorkspace:
+    """Load the embedded Streamlit workspace only when /production is visited."""
+
+    def __init__(self, script: Path):
+        self.script = script
+        self.application = None
+        self.lock = Lock()
+
+    def load(self):
+        if self.application is None:
+            with self.lock:
+                if self.application is None:
+                    import streamlit
+
+                    streamlit.config.set_option("theme.primaryColor", "#007f78")
+                    self.application = streamlit.App(self.script)
+        return self.application
+
+    async def __call__(self, scope, receive, send):
+        try:
+            application = await run_in_threadpool(self.load)
+        except ModuleNotFoundError as error:
+            if not (error.name or "").startswith("streamlit"):
+                raise
+            if scope["type"] == "websocket":
+                await send({"type": "websocket.close", "code": 1011})
+            else:
+                await JSONResponse(
+                    {"detail": "Produksi lanjutan membutuhkan paket Streamlit."}, status_code=503
+                )(scope, receive, send)
+            return
+        await application(scope, receive, send)
+
+
+production = ProductionWorkspace(Path(__file__).resolve().parents[1] / "webui" / "Main.py")
 
 
 app = FastAPI(title="Astrine Studio", lifespan=application_lifespan)
