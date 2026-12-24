@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1b1a">
+  <meta name="description" content="Astrine Studio — ruang kerja video lokal. Susun proyek video per bab dari satu prompt, lalu render di komputermu sendiri.">
+  <title>Astrine Studio — Ruang kerja video lokal</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./app.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#studio-app">Lewati ke Studio di browser</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Astrine Studio — kembali ke atas">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-name">Astrine Studio</span>
+    </a>
+    <nav class="site-nav" aria-label="Navigasi utama">
+      <a href="#studio">Studio web</a>
+      <a href="#fitur">Fitur</a>
+      <a href="#mulai">Jalankan lokal</a>
+      <a href="https://github.com/kazadarojat/Astrinedirector" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <a class="btn btn-primary header-cta" href="http://127.0.0.1:18765/" target="_blank" rel="noopener">Buka Studio lokal</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">LOCAL-FIRST VIDEO WORKSPACE</p>
+        <h1>Rencanakan video per bab, <span>dari satu prompt.</span></h1>
+        <p class="lead">Astrine Studio membantu menyusun naskah, narasi, visual, voice-over, subtitle, musik, karakter, dan render video — semuanya tersimpan di komputermu sendiri.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-large" href="#studio">Coba Studio di browser</a>
+          <a class="btn btn-ghost btn-large" href="#mulai">Jalankan versi lengkap</a>
+        </div>
+        <ul class="hero-facts">
+          <li><strong>Lokal</strong><span>Berkas proyek tidak meninggalkan perangkatmu.</span></li>
+          <li><strong>Per bab</strong><span>Linimasa, naskah, dan aset ada dalam satu tempat.</span></li>
+          <li><strong>9:16 · 16:9</strong><span>Shorts vertikal hingga video panjang.</span></li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-frame">
+          <span class="art-kicker">BAB 2 DARI 3 · 00:13</span>
+          <div class="art-orbit"><i></i><i></i><i></i></div>
+          <strong>Lampu dan bola</strong>
+          <p>Matahari seperti lampu, Bumi bola besar, Bulan bola kecil. Analogi membantu memahami posisi.</p>
+          <div class="art-foot"><span class="frame-bar"></span><span>Astrine Studio</span></div>
+        </div>
+        <div class="art-chip art-chip-a">
+          <span class="art-dot"></span>
+          <div><strong>Linimasa siap</strong><small>3 bab · 30 detik</small></div>
+        </div>
+        <div class="art-chip art-chip-b">
+          <div><strong>9:16</strong><small>Short vertikal</small></div>
+          <span class="art-bars"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section studio-section" id="studio">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">STUDIO DI BROWSER</p>
+        <h2>Susun proyek video langsung di halaman ini.</h2>
+        <p>Mode pratinjau web: perencanaan, editor bab, dan ekspor naskah berjalan di browser tanpa server. Render MP4, voice-over, dan karakter AI dijalankan oleh <strong>Studio lokal</strong> di komputermu.</p>
+      </div>
+
+      <div class="studio-shell" id="studio-app">
+        <aside class="studio-side">
+          <div class="side-head">
+            <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div>
+              <strong>Astrine Studio</strong>
+              <small>Pratinjau web</small>
+            </div>
+          </div>
+
+          <div class="side-project-box">
+            <span class="side-label">Proyek di browser</span>
+            <strong id="side-project-name">Lampu dan bola</strong>
+          </div>
+
+          <nav class="mode-list" aria-label="Mode Studio web">
+            <button type="button" class="mode-btn" data-view="prompt" aria-pressed="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M10 9l5 3-5 3z"/></svg>
+              Satu prompt
+            </button>
+            <button type="button" class="mode-btn" data-view="editor" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18 M8 4v4m8 2v4m-5 2v4"/></svg>
+              Editor linimasa
+            </button>
+            <button type="button" class="mode-btn" data-view="export" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v4h16v-4"/></svg>
+              Ekspor proyek
+            </button>
+          </nav>
+
+          <div class="side-note">
+            <strong>Butuh render video?</strong>
+            <p>Jalankan Studio lokal untuk naskah AI, voice-over, media AI, karakter, dan render MP4 per bab.</p>
+            <a class="btn btn-small btn-primary" href="http://127.0.0.1:18765/" target="_blank" rel="noopener">Buka Studio lokal</a>
+            <button type="button" class="btn btn-small" id="check-local">Cek Studio lokal</button>
+            <p class="local-status" id="local-status" role="status">Klik untuk memeriksa apakah Studio lokal aktif.</p>
+          </div>
+
+          <p class="side-foot">Proyek tersimpan otomatis di penyimpanan browser ini.</p>
+        </aside>
+
+        <div class="studio-main">
+          <div class="studio-banner">
+            <span class="tag">Mode pratinjau</span>
+            <p>Semua yang kamu buat di sini berjalan lokal di browser. Tidak ada data yang dikirim ke server.</p>
+          </div>
+
+          <!-- View: Satu prompt -->
+          <section class="view" id="view-prompt" aria-labelledby="prompt-title">
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">SATU PROMPT</p>
+                <h2 id="prompt-title">Ceritakan video yang kamu inginkan</h2>
+                <p>Pilih contoh atau tulis idemu sendiri. Studio web akan menyusun kerangka bab, naskah awal, dan arahan visual yang bisa langsung kamu sunting.</p>
+              </div>
+              <button type="button" class="btn btn-small" id="prompt-new-project">Proyek baru</button>
+            </div>
+
+            <form id="prompt-form" class="composer" novalidate>
+              <div class="prompt-box">
+                <label for="prompt-text" class="field-label">Ide atau brief video</label>
+                <textarea id="prompt-text" rows="5" maxlength="5000" placeholder="Contoh: Buat Short 30 detik tentang bagaimana gerhana bulan terjadi. Gunakan bahasa Indonesia untuk pelajar SMP dan jelaskan dengan analogi lampu, bola besar, serta bola kecil."></textarea>
+                <div class="prompt-tools" aria-label="Contoh prompt">
+                  <span class="hint">Coba contoh:</span>
+                  <button type="button" class="chip" data-example="short">Short gerhana</button>
+                  <button type="button" class="chip" data-example="documentary">Dokumenter sungai</button>
+                  <button type="button" class="chip" data-example="explainer">Penjelasan espresso</button>
+                </div>
+              </div>
+
+              <div class="field-grid field-grid-3">
+                <label>Jenis konten
+                  <select id="prompt-format">
+                    <option value="documentary">Dokumenter</option>
+                    <option value="fyi" selected>FYI singkat</option>
+                    <option value="explainer">Video penjelasan</option>
+                    <option value="talking">Talking head</option>
+                    <option value="review">Review</option>
+                    <option value="podcast">Podcast</option>
+                    <option value="storytelling">Storytelling</option>
+                  </select>
+                </label>
+                <label>Durasi target (detik)
+                  <input id="prompt-seconds" type="number" min="10" max="3600" step="1" value="30" inputmode="numeric">
+                  <small>10 detik sampai 3600 detik.</small>
+                </label>
+                <label>Rasio
+                  <select id="prompt-aspect">
+                    <option value="portrait" selected>Vertikal · 9:16</option>
+                    <option value="landscape">Horizontal · 16:9</option>
+                    <option value="square">Persegi · 1:1</option>
+                  </select>
+                </label>
+              </div>
+
+              <p class="form-error" id="prompt-error" role="alert" hidden></p>
+
+              <div class="composer-actions">
+                <p class="hint">Kerangka dibuat langsung di browser dengan template lokal, tanpa AI dan tanpa mengirim data ke mana pun.</p>
+                <button type="submit" class="btn btn-primary btn-large">Buat kerangka proyek →</button>
+              </div>
+            </form>
+
+            <div class="demo-note">
+              <strong>Ingin naskah AI lengkap dan render MP4?</strong>
+              <p>Versi lengkap ada di Studio lokal. Halaman GitHub Pages hanya menyajikan berkas statis, jadi Python, FFmpeg, dan model lokal tidak dapat berjalan di sini.</p>
+              <a href="#mulai">Lihat cara menjalankan Studio lokal →</a>
+            </div>
+          </section>
+
+          <!-- View: Editor linimasa -->
+          <section class="view" id="view-editor" aria-labelledby="editor-title" hidden>
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">EDITOR LINIMASA</p>
+                <h2 id="editor-title">Susun bab dan naskah</h2>
+                <p>Ubah urutan bab, durasi, naskah, dan arahan visual. Perubahan langsung tersimpan di browser ini.</p>
+              </div>
+              <div class="view-actions">
+                <button type="button" class="btn btn-small" id="import-json">Impor JSON</button>
+                <input type="file" id="import-file" accept=".json,application/json" hidden>
+                <button type="button" class="btn btn-small" id="editor-new-project">Proyek baru</button>
+              </div>
+            </div>
+
+            <div class="editor-grid">
+              <div class="editor-col">
+                <section class="card" aria-labelledby="brief-heading">
+                  <div class="card-head">
+                    <h3 id="brief-heading">Brief proyek</h3>
+                    <span class="tag tag-soft" id="saved-tag">Tersimpan di browser</span>
+                  </div>
+                  <div class="field-grid">
+                    <label class="span-2">Judul proyek
+                      <input id="edit-name" maxlength="180" placeholder="Judul proyek">
+                    </label>
+                    <label>Format
+                      <select id="edit-format">
+                        <option value="documentary">Dokumenter</option>
+                        <option value="fyi">FYI singkat</option>
+                        <option value="explainer">Video penjelasan</option>
+                        <option value="talking">Talking head</option>
+                        <option value="review">Review</option>
+                        <option value="podcast">Podcast</option>
+                        <option value="storytelling">Storytelling</option>
+                      </select>
+                    </label>
+                    <label>Rasio
+                      <select id="edit-aspect">
+                        <option value="portrait">Vertikal · 9:16</option>
+                        <option value="landscape">Horizontal · 16:9</option>
+                        <option value="square">Persegi · 1:1</option>
+                      </select>
+                    </label>
+                    <label>Bahasa
+                      <select id="edit-language">
+                        <option value="id">Indonesia</option>
+                        <option value="en">Inggris</option>
+                      </select>
+                    </label>
+                    <label>Total durasi
+                      <input id="edit-total" readonly tabindex="-1">
+                    </label>
+                    <label class="span-2">Brief dan sudut pandang
+                      <textarea id="edit-brief" rows="3" maxlength="5000" placeholder="Apa yang ingin penonton pahami setelah menonton?"></textarea>
+                    </label>
+                  </div>
+                </section>
+
+                <section class="card" aria-labelledby="timeline-heading">
+                  <div class="card-head">
+                    <div>
+                      <h3 id="timeline-heading">Urutan bab</h3>
+                      <p class="hint" id="timeline-summary"></p>
+                    </div>
+                    <button type="button" class="btn btn-small" id="add-chapter">+ Tambah bab</button>
+                  </div>
+                  <div id="timeline" class="timeline" role="group" aria-label="Bab proyek"></div>
+                  <div class="chapter-actions">
+                    <button type="button" class="btn btn-small" id="move-left">← Geser kiri</button>
+                    <button type="button" class="btn btn-small" id="move-right">Geser kanan →</button>
+                    <button type="button" class="btn btn-small btn-danger" id="delete-chapter">Hapus bab</button>
+                  </div>
+                </section>
+
+                <section class="card" aria-labelledby="chapter-heading">
+                  <div class="card-head">
+                    <h3 id="chapter-heading">Bab terpilih</h3>
+                    <span class="hint" id="chapter-index"></span>
+                  </div>
+                  <div class="field-grid">
+                    <label>Judul bab
+                      <input id="chapter-title" maxlength="180" placeholder="Judul bab">
+                    </label>
+                    <label>Target durasi (detik)
+                      <input id="chapter-seconds" type="number" min="1" max="1200" step="1" inputmode="numeric">
+                    </label>
+                    <label class="span-2">Naskah
+                      <textarea id="chapter-script" rows="7" maxlength="20000" placeholder="Tulis atau tempel narasi untuk bab ini."></textarea>
+                    </label>
+                    <label class="span-2">Arahan visual
+                      <textarea id="chapter-visual" rows="3" maxlength="4000" placeholder="Misalnya: potong ke gambar lebar saat narasi masuk, sisakan ruang teks di bawah."></textarea>
+                    </label>
+                  </div>
+                </section>
+              </div>
+
+              <aside class="editor-col preview-col" aria-label="Pratinjau dan ringkasan">
+                <section class="card preview-card" aria-labelledby="preview-heading">
+                  <div class="card-head">
+                    <h3 id="preview-heading">Pratinjau</h3>
+                    <span class="hint" id="preview-ratio-label">9:16</span>
+                  </div>
+                  <div class="preview-stage">
+                    <div class="preview-frame" id="preview-frame" data-aspect="portrait">
+                      <span class="preview-kicker" id="preview-kicker">BAB 1 DARI 3</span>
+                      <strong id="preview-title">Judul bab</strong>
+                      <p id="preview-script">Naskah bab akan tampil di sini.</p>
+                      <div class="preview-foot"><span class="frame-bar"></span><span>Astrine Studio</span></div>
+                    </div>
+                  </div>
+                  <div class="preview-nav">
+                    <button type="button" class="btn btn-small" id="prev-chapter">← Sebelumnya</button>
+                    <span class="hint" id="preview-position">1 / 3</span>
+                    <button type="button" class="btn btn-small" id="next-chapter">Berikutnya →</button>
+                  </div>
+                </section>
+
+                <section class="card stats-card" aria-labelledby="stats-heading">
+                  <h3 id="stats-heading">Ringkasan</h3>
+                  <dl class="stats-grid">
+                    <div><dt>Bab</dt><dd id="stat-chapters">0</dd></div>
+                    <div><dt>Durasi</dt><dd id="stat-duration">00:00</dd></div>
+                    <div><dt>Kata naskah</dt><dd id="stat-words">0</dd></div>
+                    <div><dt>Rasio</dt><dd id="stat-aspect">9:16</dd></div>
+                  </dl>
+                  <button type="button" class="btn btn-primary btn-block" id="to-export">Lanjut ke ekspor →</button>
+                </section>
+              </aside>
+            </div>
+          </section>
+
+          <!-- View: Ekspor -->
+          <section class="view" id="view-export" aria-labelledby="export-title" hidden>
+            <div class="view-head">
+              <div>
+                <p class="eyebrow">EKSPOR PROYEK</p>
+                <h2 id="export-title">Bawa proyekmu ke Studio lokal</h2>
+                <p>Unduh naskah dan storyboard dari proyek di browser ini, atau simpan cadangan JSON untuk diimpor kembali nanti.</p>
+              </div>
+              <button type="button" class="btn btn-small" id="back-to-editor">← Kembali ke editor</button>
+            </div>
+
+            <div class="export-grid">
+              <div class="editor-col">
+                <section class="card" aria-labelledby="export-options-heading">
+                  <div class="card-head">
+                    <h3 id="export-options-heading">Ekspor cepat dari browser</h3>
+                    <span class="tag tag-soft">Tanpa server</span>
+                  </div>
+                  <div class="export-list">
+                    <article class="export-item">
+                      <span class="export-num">01</span>
+                      <div>
+                        <h4>Naskah lengkap</h4>
+                        <p>Markdown berisi judul, brief, naskah tiap bab, dan arahan visual.</p>
+                      </div>
+                      <button type="button" class="btn btn-small" id="download-script">Unduh .md</button>
+                    </article>
+                    <article class="export-item">
+                      <span class="export-num">02</span>
+                      <div>
+                        <h4>Storyboard</h4>
+                        <p>Tabel ringkas bab, durasi, arahan visual, dan inti naskah untuk produksi.</p>
+                      </div>
+                      <button type="button" class="btn btn-small" id="download-storyboard">Unduh .md</button>
+                    </article>
+                    <article class="export-item">
+                      <span class="export-num">03</span>
+                      <div>
+                        <h4>Cadangan proyek</h4>
+                        <p>JSON dengan struktur proyek dan bab. Bisa diimpor kembali lewat tombol Impor JSON di editor.</p>
+                      </div>
+                      <button type="button" class="btn btn-small" id="download-json">Unduh .json</button>
+                    </article>
+                    <article class="export-item">
+                      <span class="export-num">04</span>
+                      <div>
+                        <h4>Salin naskah</h4>
+                        <p>Salin seluruh naskah ke papan klip untuk ditempel ke Studio lokal atau dokumen lain.</p>
+                      </div>
+                      <button type="button" class="btn btn-small" id="copy-script">Salin naskah</button>
+                    </article>
+                  </div>
+                </section>
+
+                <section class="card" aria-labelledby="export-summary-heading">
+                  <div class="card-head">
+                    <h3 id="export-summary-heading">Ringkasan proyek</h3>
+                  </div>
+                  <div class="export-summary">
+                    <dl class="export-meta">
+                      <div><dt>Proyek</dt><dd id="export-name">—</dd></div>
+                      <div><dt>Format</dt><dd id="export-format">—</dd></div>
+                      <div><dt>Rasio</dt><dd id="export-aspect">—</dd></div>
+                      <div><dt>Total durasi</dt><dd id="export-duration">—</dd></div>
+                      <div><dt>Jumlah bab</dt><dd id="export-chapters">—</dd></div>
+                      <div><dt>Kata naskah</dt><dd id="export-words">—</dd></div>
+                    </dl>
+                    <ol class="export-chapter-list" id="export-chapter-list"></ol>
+                  </div>
+                </section>
+              </div>
+
+              <aside class="editor-col">
+                <section class="card local-card">
+                  <p class="eyebrow">VERSI LENGKAP</p>
+                  <h3>Render di Studio lokal</h3>
+                  <p>Studio lokal menjalankan seluruh mesin produksi: naskah AI, voice-over, visual, subtitle, musik, karakter AI, dan render MP4 per bab.</p>
+                  <ol class="mini-steps">
+                    <li>Jalankan <code>start-studio.bat</code> di folder repositori.</li>
+                    <li>Buka <a href="http://127.0.0.1:18765/" target="_blank" rel="noopener">127.0.0.1:18765</a> di browser.</li>
+                    <li>Buat proyek baru, lalu pakai naskah atau brief dari ekspor ini.</li>
+                  </ol>
+                  <a class="btn btn-primary btn-block" href="http://127.0.0.1:18765/" target="_blank" rel="noopener">Buka Studio lokal</a>
+                  <a class="btn btn-block" href="#mulai">Lihat panduan instalasi</a>
+                </section>
+
+                <section class="card">
+                  <h3>Di mana data saya?</h3>
+                  <p>Proyek di halaman ini tersimpan di <strong>penyimpanan browser</strong> perangkatmu. Tidak ada yang dikirim ke internet. Unduh JSON untuk cadangan sebelum membersihkan data browser.</p>
+                  <p>Proyek Studio lokal tersimpan di folder <code>storage/studio</code> pada komputermu.</p>
+                </section>
+              </aside>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="fitur">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">FITUR VERSI LENGKAP</p>
+        <h2>Dari ide sampai paket video siap unggah.</h2>
+        <p>Halaman ini adalah pratinjau perencanaan. Seluruh fitur berikut berjalan di Studio lokal yang kamu jalankan sendiri di komputermu.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-num">01</span>
+          <h3>Satu prompt</h3>
+          <p>Buat naskah, narasi, visual, voice-over, musik, subtitle, dan paket unggah dari satu brief.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">02</span>
+          <h3>Dokumen</h3>
+          <p>Impor PDF, DOCX, TXT, Markdown, dan Fountain sebagai naskah atau brief proyek.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">03</span>
+          <h3>Linimasa &amp; Editor AI</h3>
+          <p>Susun bab, atur trim, tempo, fade, warna, naskah, dan aset bernama dalam satu linimasa.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">04</span>
+          <h3>Media AI</h3>
+          <p>Restyle gambar atau video, Gambar ke Video, Motion Sync, dan Lip Sync dengan kunci fal.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">05</span>
+          <h3>Karakter AI</h3>
+          <p>Live2D Video, Animasi 3D (GLB, glTF, FBX, VRM), dan Talking Head AI untuk presenter virtual.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">06</span>
+          <h3>Craft</h3>
+          <p>FilmCraft, AniCraft, dan EffectCraft untuk penyuntingan lanjutan setelah produksi awal.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">07</span>
+          <h3>Produksi lanjutan</h3>
+          <p>Atur footage, provider AI dan suara, Whisper, gaya subtitle, BGM, batch, dan antrean produksi.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">08</span>
+          <h3>Shorts vertikal &amp; horizontal</h3>
+          <p>Format 9:16 atau 16:9, subtitle langsung pada gambar, dan durasi target 10 detik hingga 60 menit.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="mulai">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">JALANKAN DI KOMPUTERMU</p>
+        <h2>Aktifkan Studio lengkap dalam beberapa menit.</h2>
+        <p>Studio adalah aplikasi lokal FastAPI di <code>127.0.0.1:18765</code>. GitHub Pages hanya dapat menyajikan halaman statis seperti pratinjau di atas, jadi render video dijalankan dari komputermu.</p>
+      </div>
+
+      <div class="setup-grid">
+        <div class="steps">
+          <article class="step">
+            <span class="step-num">01</span>
+            <div>
+              <h3>Siapkan prasyarat</h3>
+              <p>Pasang <strong>Python 3.11 atau 3.12</strong>, <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a>, dan <strong>FFmpeg + FFprobe</strong> di <code>PATH</code> (atau letakkan di <code>.studio-tools/bin</code>). Node.js hanya diperlukan untuk renderer karakter.</p>
+            </div>
+          </article>
+          <article class="step">
+            <span class="step-num">02</span>
+            <div>
+              <h3>Unduh dan pasang dependensi</h3>
+              <p>Jalankan dari PowerShell di folder repositori:</p>
+              <div class="code-box">
+                <button type="button" class="copy-btn" data-copy="install-commands">Salin</button>
+                <pre id="install-commands"><code>git clone https://github.com/kazadarojat/Astrinedirector.git
+cd Astrinedirector
+uv sync --frozen --no-dev --extra twelvelabs
+uv pip install --python .\.venv\Scripts\python.exe -r requirements-studio.txt
+.\start-studio.bat</code></pre>
+              </div>
+              <p class="hint"><code>start-studio.bat</code> memeriksa dependensi, menyalakan server lokal, lalu membuka Studio di Brave bila tersedia atau browser bawaan.</p>
+            </div>
+          </article>
+          <article class="step">
+            <span class="step-num">03</span>
+            <div>
+              <h3>Buka Studio lokal</h3>
+              <p>Setelah server berjalan, buka alamat berikut. Jalankan satu proses Studio untuk setiap folder penyimpanan.</p>
+              <div class="url-row">
+                <code>http://127.0.0.1:18765/</code>
+                <a class="btn btn-primary" href="http://127.0.0.1:18765/" target="_blank" rel="noopener">Buka Studio lokal</a>
+              </div>
+              <p class="hint">Dokumentasi API tersedia di <code>http://127.0.0.1:18765/docs</code>. Kesiapan komponen dapat dilihat di panel Teras, <code>GET /api/health</code>, atau perintah <code>python -m app.studio_doctor</code>.</p>
+            </div>
+          </article>
+        </div>
+
+        <aside class="setup-side">
+          <section class="card">
+            <h3>Yang berjalan di mana?</h3>
+            <div class="compare">
+              <div>
+                <span class="tag tag-soft">Halaman ini</span>
+                <strong>Pratinjau web (GitHub Pages)</strong>
+                <p>Kerangka proyek dari prompt, editor bab, pratinjau, ekspor naskah/storyboard/JSON. Tersimpan di penyimpanan browser.</p>
+              </div>
+              <div>
+                <span class="tag">Studio lokal</span>
+                <strong>Versi lengkap di komputermu</strong>
+                <p>Naskah AI, voice-over, visual, subtitle, musik, Media AI, karakter, Craft, dan render MP4. Tersimpan di <code>storage/studio</code>.</p>
+              </div>
+            </div>
+          </section>
+          <section class="card">
+            <h3>Berkas dan panduan</h3>
+            <ul class="link-list">
+              <li><a href="https://github.com/kazadarojat/Astrinedirector/blob/main/README.md" target="_blank" rel="noopener">README (Bahasa Indonesia)</a></li>
+              <li><a href="https://github.com/kazadarojat/Astrinedirector/blob/main/STUDIO.md" target="_blank" rel="noopener">Panduan lengkap Studio</a></li>
+              <li><a href="https://github.com/kazadarojat/Astrinedirector/blob/main/AUDIT-STUDIO.md" target="_blank" rel="noopener">Audit fitur dan validasi</a></li>
+              <li><a href="https://github.com/kazadarojat/Astrinedirector" target="_blank" rel="noopener">Repositori GitHub</a></li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div>
+        <strong>Astrine Studio</strong>
+        <p>Ruang kerja video lokal dari Astrine Director.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Tautan footer">
+      <a href="#studio">Studio web</a>
+      <a href="#fitur">Fitur</a>
+      <a href="#mulai">Jalankan lokal</a>
+      <a href="https://github.com/kazadarojat/Astrinedirector" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <p class="footer-copy">Berkas proyek dan hasil render tetap di komputermu.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

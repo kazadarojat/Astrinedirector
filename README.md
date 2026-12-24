@@ -4,9 +4,15 @@
 
 Astrine Director adalah nama proyek dan repositori ini. Astrine Studio adalah antarmuka yang berjalan di [http://127.0.0.1:18765/](http://127.0.0.1:18765/) dan seluruh proyek, aset, serta hasil render disimpan di komputermu sendiri.
 
-[Bahasa Indonesia](README.md) · [English](README-en.md) · [Panduan lengkap](STUDIO.md) · [Audit fitur](AUDIT-STUDIO.md)
+[Bahasa Indonesia](README.md) · [English](README-en.md) · [Pratinjau web](https://kazadarojat.github.io/Astrinedirector/) · [Panduan lengkap](STUDIO.md) · [Audit fitur](AUDIT-STUDIO.md)
 
 [![CI](https://github.com/kazadarojat/Astrinedirector/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kazadarojat/Astrinedirector/actions/workflows/ci.yml)
+
+## Pratinjau web
+
+Coba [Astrine Studio di browser](https://kazadarojat.github.io/Astrinedirector/) — versi statis di GitHub Pages untuk menyusun kerangka bab dari satu prompt, menyunting linimasa, dan mengekspor naskah, storyboard, serta proyek JSON langsung di browser tanpa server.
+
+Pratinjau web tidak merender video. Render MP4, voice-over, media AI, karakter AI, dan fitur produksi lain tetap berjalan di Studio lokal (`http://127.0.0.1:18765/`) di komputermu.
 
 ## Fitur utama
 
@@ -102,6 +108,7 @@ Cara menjalankan seluruh suite, tes terarah, dan catatan Windows ada di [test/RE
 | `app/services/studio_*.py` | Layanan produksi, naskah, media AI, dokumen, karakter, dan Craft |
 | `app/studio_ui/` | Antarmuka Astrine Studio (HTML, CSS, JavaScript) |
 | `webui/` | Halaman Produksi lanjutan dan konfigurasi provider |
+| `docs/` | Situs pratinjau web statis untuk GitHub Pages |
 | `test/` | Pengujian layanan dan alur produksi |
 | `STUDIO.md` | Panduan penggunaan lengkap |
 | `AUDIT-STUDIO.md` | Cakupan fitur, temuan audit, dan batas validasi |
@@ -109,6 +116,7 @@ Cara menjalankan seluruh suite, tes terarah, dan catatan Windows ada di [test/RE
 ## Dokumentasi
 
 - [STUDIO.md](STUDIO.md) — panduan instalasi, fitur, konfigurasi, dan batasan
+- [Pratinjau web](https://kazadarojat.github.io/Astrinedirector/) — coba perencanaan proyek langsung di browser
 - [README-en.md](README-en.md) — versi bahasa Inggris dari halaman ini
 - [AUDIT-STUDIO.md](AUDIT-STUDIO.md) — hasil audit dan rencana pengujian
 - [test/README.md](test/README.md) — cara menjalankan pengujian

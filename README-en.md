@@ -4,9 +4,15 @@
 
 Astrine Director is the project and this repository. Astrine Studio is the interface that runs at [http://127.0.0.1:18765/](http://127.0.0.1:18765/), with projects, assets, and rendered outputs stored on your own machine.
 
-[Bahasa Indonesia](README.md) · [English](README-en.md) · [Full guide (Indonesian)](STUDIO.md) · [Feature audit](AUDIT-STUDIO.md)
+[Bahasa Indonesia](README.md) · [English](README-en.md) · [Web preview](https://kazadarojat.github.io/Astrinedirector/) · [Full guide (Indonesian)](STUDIO.md) · [Feature audit](AUDIT-STUDIO.md)
 
 [![CI](https://github.com/kazadarojat/Astrinedirector/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kazadarojat/Astrinedirector/actions/workflows/ci.yml)
+
+## Web preview
+
+Try [Astrine Studio in your browser](https://kazadarojat.github.io/Astrinedirector/) — a static GitHub Pages version for drafting a chapter outline from one prompt, editing the timeline, and exporting scripts, storyboards, and JSON projects right in the browser with no server.
+
+The web preview does not render video. MP4 rendering, voice-over, AI media, AI characters, and other production features still run in the local Studio (`http://127.0.0.1:18765/`) on your computer.
 
 ## Main features
 
@@ -102,6 +108,7 @@ See [test/README.md](test/README.md) for the full suite, targeted tests, and Win
 | `app/services/studio_*.py` | Production, script, AI media, document, character, and Craft services |
 | `app/studio_ui/` | Astrine Studio interface (HTML, CSS, JavaScript) |
 | `webui/` | Advanced production page and provider settings |
+| `docs/` | Static web preview site for GitHub Pages |
 | `test/` | Service and production-flow tests |
 | `STUDIO.md` | Full Indonesian user guide |
 | `AUDIT-STUDIO.md` | Feature coverage, audit findings, and validation limits |
@@ -109,6 +116,7 @@ See [test/README.md](test/README.md) for the full suite, targeted tests, and Win
 ## Documentation
 
 - [STUDIO.md](STUDIO.md) — installation, features, configuration, and limitations (Indonesian)
+- [Web preview](https://kazadarojat.github.io/Astrinedirector/) — try project planning directly in the browser
 - [README-en.md](README-en.md) — English version of this page
 - [AUDIT-STUDIO.md](AUDIT-STUDIO.md) — audit results and test coverage
 - [test/README.md](test/README.md) — how to run the tests
