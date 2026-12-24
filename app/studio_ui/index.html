@@ -8,14 +8,14 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/studio.css?v=fonts-2">
   <link rel="stylesheet" href="/studio-agent.css?v=sidebar-1">
-  <script defer src="/studio.js?v=teras-motion-1"></script>
+  <script defer src="/studio.js?v=readiness-1"></script>
   <script defer src="/studio-workspace.js?v=character-modes-1"></script>
   <script defer src="/studio-agent.js?v=filmcraft-1"></script>
   <script defer src="/studio-cut.js?v=tracks-2"></script>
-  <script defer src="/studio-tools.js?v=teras-delete-1"></script>
+  <script defer src="/studio-tools.js?v=readiness-2"></script>
   <script defer src="/studio-craft.js?v=filmcraft-route-1"></script>
   <script defer src="/studio-filmcraft.js?v=2"></script>
-  <link rel="stylesheet" href="/studio-tools.css?v=teras-center-1">
+  <link rel="stylesheet" href="/studio-tools.css?v=readiness-1">
 </head>
 <body>
 <main class="shell">
@@ -105,6 +105,11 @@
           </details>
           <p class="hint" id="home-compose-status" role="status"></p>
         </form>
+      </section>
+      <section class="panel tool-page readiness-panel" aria-labelledby="readiness-heading">
+        <div class="section-header"><h2 id="readiness-heading">Kesiapan Studio</h2><button type="button" id="readiness-refresh" class="quiet">Periksa ulang</button></div>
+        <p class="hint readiness-summary" id="readiness-status" role="status">Memeriksa komponen lokal…</p>
+        <ul id="readiness-list" class="readiness-list"></ul>
       </section>
       <section class="panel tool-page" aria-labelledby="home-projects-heading">
         <div class="section-header"><h2 id="home-projects-heading">Semua proyek</h2><label class="tool-upload">Impor paket ZIP<input id="home-import" type="file" accept=".zip,application/zip"></label></div>

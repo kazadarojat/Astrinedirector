@@ -26,7 +26,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r requirements-studio.txt
 .\start-studio.bat
 ```
 
-`start-studio.bat` starts the local server and opens Astrine Studio in Brave when available, falling back to the default browser. The app is at `http://127.0.0.1:18765/` and the API documentation is at `http://127.0.0.1:18765/docs`.
+`start-studio.bat` checks dependencies, starts the local server when needed (or reuses a running Studio), and opens Astrine Studio in Brave when available, falling back to the default browser. Component status appears in the **Studio Readiness** panel on Home and can be checked from a terminal with `.\.venv\Scripts\python.exe -m app.studio_doctor`. The app is at `http://127.0.0.1:18765/` and the API documentation is at `http://127.0.0.1:18765/docs`.
 
 To prepare character renderers (Live2D, 3D Animation, AI Talking Head) on Windows, run once:
 
@@ -49,7 +49,7 @@ Copy `.studio.env.example` to `.env` and fill in the settings you need, or confi
 | Automatic voice-over | Edge TTS over the internet |
 | AI media | fal key on the AI Media page |
 
-Script writing can also run without an API key using a local GGUF model. Place the llama.cpp Windows binary and DLLs in `.studio-tools/llama`, then put Qwen3-4B-Instruct-2507 Q4_K_M at `.studio-tools/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf`.
+Script writing can also run without an API key using a local GGUF model. Place the llama.cpp Windows binary and DLLs in `.studio-tools/llama`, then put Qwen3-4B-Instruct-2507 Q4_K_M at `.studio-tools/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf`. Studio also recognizes `Qwen2.5-1.5B-Instruct-Q4_K_M.gguf` and `Qwen2.5-0.5B-Instruct-Q4_K_M.gguf` as lighter options; incomplete downloads are ignored.
 
 Projects, assets, outputs, and render caches are stored in `storage/studio`. Project files survive browser restarts, and interrupted jobs can resume from completed stages.
 

@@ -18,17 +18,47 @@ MODELS = (
     "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
     "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
 )
+EXPECTED_SIZES = {
+    "Qwen3-4B-Instruct-2507-Q4_K_M.gguf": 2497280736,
+    "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf": 986048768,
+    "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf": 397808192,
+}
+MINIMUM_SIZES = {}
 ALIAS = "astrine-local"
 LOCK = Lock()
 PROCESS = None
 SETTINGS = None
 
 
+def complete(path):
+    try:
+        size = path.stat().st_size
+        with path.open("rb") as handle:
+            magic = handle.read(4)
+    except OSError:
+        return False
+    if magic != b"GGUF":
+        return False
+    expected = EXPECTED_SIZES.get(path.name)
+    if expected is not None:
+        return size == expected
+    minimum = MINIMUM_SIZES.get(path.name)
+    return minimum is None or size >= minimum
+
+
+def incomplete_model():
+    folder = paths.runtime_root() / ".studio-tools" / "models"
+    partials = [path for name in MODELS
+                if (path := folder / name).is_file() and not complete(path)]
+    return max(partials, key=lambda path: path.stat().st_mtime) if partials else None
+
+
 def installed():
     tools = paths.runtime_root() / ".studio-tools"
     name = "llama-server.exe" if os.name == "nt" else "llama-server"
     server = next((tools / "llama").rglob(name), None)
-    model = next((tools / "models" / item for item in MODELS if (tools / "models" / item).is_file()), None)
+    model = next((tools / "models" / item for item in MODELS
+                  if (tools / "models" / item).is_file() and complete(tools / "models" / item)), None)
     return (server, model) if server and model else None
 
 

@@ -8,7 +8,8 @@ Astrine Studio adalah aplikasi lokal untuk menyiapkan naskah, musik, dan video p
 - **Naskah ke video** menerima teks final. Studio memakai teks tersebut sebagai narasi dan menyimpan salinannya di **naskah.txt**. Mode ini bisa mulai dari teks yang ditempel tanpa model penulis.
 - **Short vertikal** memulai dari 9:16 dan 30 detik. **Short horizontal** memulai dari 16:9 dan 30 detik. Jenis konten dapat dipilih terpisah, termasuk FYI singkat, dokumenter, talking head, podcast, storytelling, review, dan video penjelasan.
 - **Tambah elemen** menerima foto dan klip sesuai urutan unggah serta satu file musik. Mode **Podcast** memakai dua suara bergantian antarsegmen. Rekaman presenter dengan audio kamera dapat ditata di **Editor per bab**.
-- **Antrean** menampilkan status dan riwayat pekerjaan lokal. Pratinjau, naskah, dan unduhan tersedia setelah pekerjaan selesai.
+- **Antrean** menampilkan status dan riwayat pekerjaan lokal. Pekerjaan yang masih berjalan atau menunggu dapat dibatalkan lewat tombol **Batalkan**; output parsial dibersihkan. Pratinjau, naskah, dan unduhan tersedia setelah pekerjaan selesai.
+- **Pemeriksaan kesehatan** tampil di panel **Kesiapan Studio** pada halaman Teras dan tersedia sebagai `GET /api/health`. Panel menampilkan kesiapan FFmpeg, model naskah, stok, Streamlit, karakter, Craft, antrean, dan ruang penyimpanan tanpa menampilkan kunci provider. Unduhan model GGUF yang belum selesai ditandai terpisah dan tidak dipakai sampai ukurannya lengkap. Pemeriksaan yang sama dapat dijalankan dari terminal dengan `.\.venv\Scripts\python.exe -m app.studio_doctor` atau `--json`.
 
 ## Produksi lanjutan
 
@@ -54,7 +55,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r requirements-studio.txt
 .\start-studio.bat
 ~~~
 
-Gunakan satu proses Studio. Proyek, aset, hasil, dan cache render disimpan di **storage/studio**. Berkas proyek bertahan saat browser ditutup. Pekerjaan yang terputus karena proses Studio berhenti bisa dijalankan ulang, dan mesin render dapat memakai kembali tahap yang sudah selesai.
+Gunakan satu proses Studio. Proyek, aset, hasil, dan cache render disimpan di **storage/studio**. Berkas proyek bertahan saat browser ditutup. Pekerjaan yang terputus karena proses Studio berhenti bisa dijalankan ulang, dan mesin render dapat memakai kembali tahap yang sudah selesai. **start-studio.bat** memeriksa dependensi lebih dulu, membuka Studio yang sedang berjalan bila port sudah aktif, dan menunggu server merespons sebelum membuka browser.
 
 ## Dokumen, karakter, dan editor
 
@@ -98,7 +99,7 @@ Salin **.studio.env.example** ke **.env** dan isi pengaturan yang diperlukan. Ja
 | Footage stok | Isi PEXELS_API_KEY, masukkan kata kunci pada bab, lalu centang opsi stok saat mengekspor video. Kredit footage disertakan pada ekspor. |
 | Voice-over otomatis | Pilih suara perempuan atau laki-laki saat ekspor. Layanan Edge TTS memakai internet. |
 
-Untuk menjalankan penulisan naskah tanpa API key, letakkan binary Windows dari llama.cpp beserta DLL-nya di **.studio-tools/llama**, dan tempatkan GGUF Qwen3-4B-Instruct-2507 Q4_K_M sebagai **.studio-tools/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf**. Studio memuatnya saat ada permintaan pertama. Model memakai sekitar 2,5 GB ruang disk dan proses pemuatan berjalan di localhost yang terpisah dari browser. Model kuantisasi yang dipakai pada instalasi lokal berasal dari repositori berikut. [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) · [Qwen3-4B-Instruct-2507 GGUF](https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF)
+Untuk menjalankan penulisan naskah tanpa API key, letakkan binary Windows dari llama.cpp beserta DLL-nya di **.studio-tools/llama**, dan tempatkan GGUF Qwen3-4B-Instruct-2507 Q4_K_M sebagai **.studio-tools/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf**. Pilihan lebih ringan yang juga dikenali adalah **Qwen2.5-1.5B-Instruct-Q4_K_M.gguf** dan **Qwen2.5-0.5B-Instruct-Q4_K_M.gguf**. Berkas yang ukurannya belum lengkap tidak dipakai, dan panel **Kesiapan Studio** menandai unduhan yang masih berjalan. Studio memuat model saat ada permintaan pertama. Model 4B memakai sekitar 2,5 GB ruang disk dan proses pemuatan berjalan di localhost yang terpisah dari browser. Model kuantisasi yang dipakai pada instalasi lokal berasal dari repositori berikut. [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) · [Qwen3-4B-Instruct-2507 GGUF](https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF)
 
 Saat memilih AI atau voice-over daring, teks yang relevan dikirim ke penyedia yang dipilih. Unggahan lokal dan musik sintetis dapat digunakan tanpa layanan eksternal.
 

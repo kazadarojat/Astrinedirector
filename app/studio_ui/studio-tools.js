@@ -7,7 +7,142 @@ const mediaModes = {
 };
 const mediaTypes = {image: /\.(png|jpe?g|webp)$/i, video: /\.(mp4|mov|mkv|webm)$/i, audio: agentAudio};
 const mediaAccept = {image: ".png,.jpg,.jpeg,.webp", video: ".mp4,.mov,.mkv,.webm", audio: ".mp3,.wav,.m4a,.aac,.flac,.ogg"};
-let homeTimer, mediaBusy = false, mediaProject, mediaResult;
+let homeTimer, mediaBusy = false, mediaProject, mediaResult, readinessBusy = false;
+const storageNumber = new Intl.NumberFormat("id-ID", {maximumFractionDigits: 1});
+
+function formatStorage(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "ruang kosong tidak diketahui";
+  const gb = bytes / 1024 ** 3;
+  return gb >= 1 ? storageNumber.format(gb) + " GB" : storageNumber.format(bytes / 1024 ** 2) + " MB";
+}
+
+function readinessEntries(data) {
+  const components = data.components || {};
+  const render = components.render || {};
+  const script = components.script_model || {};
+  const stock = components.stock || {};
+  const streamlit = components.streamlit || {};
+  const characters = components.characters || {};
+  const craft = components.craft || {};
+  const charactersReady = Boolean(characters.face_landmarker && characters.wasm);
+  const craftPackages = [["filmcraft", "FilmCraft"], ["effectcraft", "EffectCraft"], ["anicraft", "AniCraft"]];
+  const installedCraft = craftPackages.filter(([key]) => craft[key]).map(([, name]) => name);
+  const missingCraft = craftPackages.filter(([key]) => !craft[key]).map(([, name]) => name);
+  const configure = {label: "Atur di API & Provider", run: () => selectMode("providers")};
+  return [
+    {
+      title: "Render video",
+      tone: render.ok ? "ready" : "missing",
+      state: render.ok ? "Siap" : "Wajib",
+      detail: render.ok ? "FFmpeg dan FFprobe tersedia untuk render MP4." :
+        "FFmpeg atau FFprobe belum ditemukan. Letakkan keduanya di .studio-tools/bin atau pasang di PATH.",
+    },
+    {
+      title: "Model naskah",
+      tone: script.ok ? "ready" : "missing",
+      state: script.ok ? "Siap" : "Belum siap",
+      detail: script.ok ? (script.local ? "Model GGUF lokal siap dimuat saat menulis naskah." :
+        "Provider naskah sudah dikonfigurasi.") :
+        script.partial ? "Model lokal masih diunduh. Tunggu hingga selesai, lalu klik Periksa ulang." :
+        "Pasang model GGUF lokal atau atur provider agar penulisan naskah otomatis aktif.",
+      action: script.ok ? undefined : configure,
+    },
+    {
+      title: "Footage stok",
+      tone: stock.ok ? "ready" : "optional",
+      state: stock.ok ? "Siap" : "Opsional",
+      detail: stock.ok ? "Pexels aktif untuk pencarian footage stok." :
+        "Tanpa Pexels, Studio memakai gambar Openverse/Wikimedia atau motion graphics.",
+      action: stock.ok ? undefined : configure,
+    },
+    {
+      title: "Produksi lanjutan",
+      tone: streamlit.ok ? "ready" : "optional",
+      state: streamlit.ok ? "Siap" : "Opsional",
+      detail: streamlit.ok ? "Halaman Produksi lanjutan tersedia." :
+        "Streamlit belum terpasang; halaman Produksi lanjutan belum tersedia.",
+    },
+    {
+      title: "Renderer karakter",
+      tone: charactersReady ? "ready" : "optional",
+      state: charactersReady ? "Siap" : "Opsional",
+      detail: charactersReady ? (characters.live2d ? "Animasi 3D, Talking head AI, dan Live2D siap." :
+        "Animasi 3D dan Talking head AI siap. Live2D opsional belum terpasang.") :
+        "MediaPipe belum lengkap. Jalankan langkah pemasangan karakter di STUDIO.md.",
+    },
+    {
+      title: "Paket Craft",
+      tone: installedCraft.length ? "ready" : "optional",
+      state: installedCraft.length ? "Siap" : "Opsional",
+      detail: installedCraft.length ? installedCraft.join(", ") + " tersedia." +
+        (missingCraft.length ? " Belum terpasang: " + missingCraft.join(", ") + "." : "") :
+        "FilmCraft, EffectCraft, dan AniCraft belum terpasang. Lihat bagian Craft di STUDIO.md.",
+    },
+  ];
+}
+
+function renderReadiness(data) {
+  const list = $("readiness-list");
+  const fragment = document.createDocumentFragment();
+  for (const entry of readinessEntries(data)) {
+    const item = element("li", undefined, "readiness-item");
+    item.append(element("strong", entry.title));
+    item.append(element("span", entry.state, "readiness-state is-" + entry.tone));
+    item.append(element("p", entry.detail));
+    if (entry.action) {
+      const action = element("button", entry.action.label, "quiet readiness-action");
+      action.type = "button";
+      action.onclick = entry.action.run;
+      item.append(action);
+    }
+    fragment.append(item);
+  }
+  list.replaceChildren(fragment);
+  const renderReady = Boolean(data.components?.render?.ok);
+  const script = data.components?.script_model || {};
+  const scriptReady = Boolean(script.ok);
+  const queue = data.queue || {};
+  const storage = data.storage || {};
+  const summary = renderReady && scriptReady ? "Siap untuk naskah dan render." :
+    !renderReady && !scriptReady ? "Render dan naskah otomatis belum siap." :
+    !renderReady ? "Render belum siap: FFmpeg/FFprobe belum ditemukan." :
+    script.partial ? "Naskah otomatis belum siap: unduhan model lokal masih berjalan." :
+    "Naskah otomatis belum siap: pasang model lokal atau atur provider.";
+  $("readiness-status").textContent = summary + " Antrean " + (queue.jobs || 0) + " pekerjaan dan " +
+    (queue.media || 0) + " media; " + formatStorage(storage.free_bytes) + " bebas; " +
+    (storage.projects || 0) + " proyek.";
+}
+
+async function refreshReadiness() {
+  if (readinessBusy) return;
+  readinessBusy = true;
+  const button = $("readiness-refresh");
+  button.disabled = true;
+  try {
+    const data = await api("/api/health");
+    if ($("home-workspace").hidden) return;
+    renderReadiness(data);
+    const script = data.components?.script_model || {};
+    const next = {
+      ai: Boolean(script.ok),
+      local_model: Boolean(script.local),
+      model_partial: !script.ok && Boolean(script.partial),
+      render: Boolean(data.components?.render?.ok),
+      stock: Boolean(data.components?.stock?.ok),
+    };
+    if (Object.entries(next).some(([key, value]) => capabilities[key] !== value)) {
+      capabilities = {...capabilities, ...next};
+      if (typeof promptControls === "function") promptControls();
+    }
+  } catch (error) {
+    if (!$("home-workspace").hidden) $("readiness-status").textContent = "Kesiapan belum dapat dibaca: " + error.message;
+  } finally {
+    readinessBusy = false;
+    button.disabled = false;
+  }
+}
+
+$("readiness-refresh").onclick = refreshReadiness;
 
 async function updateHome() {
   const rows = await api("/api/teras");
@@ -134,8 +269,12 @@ function syncMediaSelectors() {
 }
 
 function openStudioTool(mode) {
-  if (mode === "home") refreshHome();
-  else clearTimeout(homeTimer);
+  if (mode === "home") {
+    refreshHome();
+    refreshReadiness();
+  } else {
+    clearTimeout(homeTimer);
+  }
   if (mode === "providers") api("/api/provider-settings").then(showProviders)
     .catch((error) => { $("providers-status").textContent = error.message; });
   if (mode === "mediaai") {

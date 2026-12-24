@@ -26,7 +26,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r requirements-studio.txt
 .\start-studio.bat
 ```
 
-`start-studio.bat` menyalakan server lokal lalu membuka Astrine Studio di Brave jika tersedia; jika tidak, browser bawaan dipakai. Halaman aplikasi ada di `http://127.0.0.1:18765/` dan dokumentasi API di `http://127.0.0.1:18765/docs`.
+`start-studio.bat` memeriksa dependensi, menyalakan server lokal jika belum berjalan (atau membuka Studio yang sudah aktif), lalu membuka Astrine Studio di Brave jika tersedia; jika tidak, browser bawaan dipakai. Status komponen tampil di panel **Kesiapan Studio** pada Teras dan dapat diperiksa dari terminal dengan `.\.venv\Scripts\python.exe -m app.studio_doctor`. Halaman aplikasi ada di `http://127.0.0.1:18765/` dan dokumentasi API di `http://127.0.0.1:18765/docs`.
 
 Untuk menyiapkan renderer karakter (Live2D, Animasi 3D, Talking Head AI) di Windows, jalankan sekali:
 
@@ -49,9 +49,9 @@ Salin `.studio.env.example` ke `.env` lalu isi pengaturan yang dibutuhkan, atau 
 | Voice-over otomatis | Edge TTS melalui internet |
 | Media AI | Kunci fal melalui halaman Media AI |
 
-Penulisan naskah juga bisa berjalan tanpa API key memakai model GGUF lokal. Letakkan binary llama.cpp beserta DLL-nya di `.studio-tools/llama`, lalu tempatkan model Qwen3-4B-Instruct-2507 Q4_K_M sebagai `.studio-tools/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf`.
+Penulisan naskah juga bisa berjalan tanpa API key memakai model GGUF lokal. Letakkan binary llama.cpp beserta DLL-nya di `.studio-tools/llama`, lalu tempatkan model Qwen3-4B-Instruct-2507 Q4_K_M sebagai `.studio-tools/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf`. Studio juga mengenali `Qwen2.5-1.5B-Instruct-Q4_K_M.gguf` dan `Qwen2.5-0.5B-Instruct-Q4_K_M.gguf` sebagai pilihan lebih ringan; unduhan yang belum lengkap tidak dipakai.
 
-Proyek, aset, hasil, dan cache render disimpan di `storage/studio`. Berkas proyek bertahan saat browser ditutup, dan pekerjaan yang terputus dapat dilanjutkan dari tahap terakhir yang selesai.
+Proyek, aset, hasil, dan cache render disimpan di `storage/studio`. Berkas proyek bertahan saat browser ditutup. Pekerjaan yang terputus karena Studio berhenti ditandai gagal dan dapat dijalankan ulang; pekerjaan aktif dapat dibatalkan dari panel **Antrean**.
 
 ## Struktur repositori
 

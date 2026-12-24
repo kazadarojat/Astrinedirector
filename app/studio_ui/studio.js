@@ -431,6 +431,7 @@ async function watch(saved, version, initialScripts) {
     if (version !== generation) return;
     $("job-progress").hidden = true;
     if (result.state === "failed") throw new Error(result.error);
+    if (result.state === "cancelled") throw new Error("Pekerjaan dibatalkan.");
     if (action === "write") {
       let changes = 0;
       if (initialScripts || window.confirm("Terapkan naskah AI yang selesai dibuat ke proyek ini?")) {
@@ -540,7 +541,9 @@ function promptControls() {
   $("prompt-retry").disabled = promptBusy || !capabilities.render;
   $("prompt-readiness").textContent = promptSource === "script" ? "Teks asli disimpan bersama hasil." :
     !capabilities.render ? "FFmpeg belum tersedia." :
-    !capabilities.ai ? "Model naskah belum terpasang. Lihat panduan Studio." :
+    !capabilities.ai ? (capabilities.model_partial ?
+      "Model lokal masih diunduh. Tunggu hingga selesai, lalu muat ulang Studio." :
+      "Model naskah belum terpasang. Lihat panduan Studio.") :
     capabilities.local_model ? "Naskah memakai model lokal." : "Naskah memakai provider yang dikonfigurasi.";
   const footage = $("composer-footage").value;
   $("prompt-visuals").textContent = ({
@@ -693,6 +696,11 @@ async function watchProduction(onProgress) {
     if (result.state === "failed") {
       promptFailure(result.error, true);
       onProgress?.(result.error);
+      return false;
+    }
+    if (result.state === "cancelled") {
+      promptFailure("Pekerjaan dibatalkan.", true);
+      onProgress?.("Pekerjaan dibatalkan.");
       return false;
     }
     if (result.state === "done") {
@@ -1052,7 +1060,26 @@ $("queue-button").onclick = async () => {
           await resumeProduction();
         } catch (error) { report(error.message); }
       };
-      item.append(button, element("span", job.state === "done" ? "Selesai" : job.state === "failed" ? "Gagal" : job.stage));
+      const status = element("span", job.cancel_requested ? "Membatalkan…" :
+        job.state === "done" ? "Selesai" : job.state === "failed" ? "Gagal" :
+        job.state === "cancelled" ? "Dibatalkan" : job.stage);
+      item.append(button, status);
+      if (job.state === "running") {
+        const cancel = element("button", "Batalkan", "quiet");
+        cancel.type = "button";
+        cancel.onclick = async () => {
+          cancel.disabled = true;
+          try {
+            await api("/api/projects/" + job.project + "/jobs/" + job.id + "/cancel", {method: "POST"});
+            status.textContent = "Membatalkan…";
+            cancel.hidden = true;
+          } catch (error) {
+            status.textContent = error.message;
+            cancel.disabled = false;
+          }
+        };
+        item.append(cancel);
+      }
       list.append(item);
     }
     if (!jobs.length) list.append(element("li", "Belum ada pekerjaan."));

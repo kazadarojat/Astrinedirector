@@ -50,6 +50,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen --python ${{ matrix.python-version }}
 
+      - name: Install Studio test dependencies
+        run: uv pip install --python .venv/bin/python pypdf==6.21.4 fal-client==1.0.3
+
       - name: Compile Python sources
         run: uv run --no-sync python -m compileall app cli.py main.py webui test docs/skill
 
@@ -72,6 +75,16 @@ jobs:
         run: >-
           uv run --no-sync python -X utf8 -m coverage run --append -m pytest -q
           test/services/test_video_project.py test/services/test_minimax_output_container.py
+
+      - name: Run Astrine Studio tests
+        run: >-
+          uv run --no-sync python -X utf8 -m pytest -q
+          test/services/test_studio_auto.py
+          test/services/test_studio_doctor.py
+          test/services/test_studio_edit_agent.py
+          test/services/test_studio_media_ai.py
+          test/services/test_studio_production.py
+          test/services/test_studio_server.py
 
       - name: Report test coverage
         run: uv run --no-sync python -m coverage report
@@ -108,8 +121,21 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen --python 3.11
 
+      - name: Install Studio test dependencies
+        run: uv pip install --python .venv\Scripts\python.exe pypdf==6.21.4 fal-client==1.0.3
+
       - name: Compile Python sources
         run: uv run --no-sync python -m compileall app cli.py main.py webui test docs/skill
+
+      - name: Run Astrine Studio tests
+        run: >-
+          uv run --no-sync python -X utf8 -m pytest -q
+          test/services/test_studio_auto.py
+          test/services/test_studio_doctor.py
+          test/services/test_studio_edit_agent.py
+          test/services/test_studio_media_ai.py
+          test/services/test_studio_production.py
+          test/services/test_studio_server.py
 
       - name: Run core service smoke tests
         run: >-

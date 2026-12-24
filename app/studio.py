@@ -1,12 +1,13 @@
 """Astrine Studio local server and chapter production workspace."""
 
+import importlib.util
 import json
 import os
 import shutil
 from zipfile import ZIP_STORED, ZipFile, BadZipFile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from threading import Lock, RLock
+from threading import Event, Lock, RLock
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -20,8 +21,8 @@ from pydantic import BaseModel, Field, model_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.background import BackgroundTask
 
-from app import paths
-from app.services import studio_auto, studio_avatars, studio_documents, studio_edit_agent, studio_media_ai, studio_production
+from app import __version__, paths
+from app.services import studio_auto, studio_avatars, studio_documents, studio_edit_agent, studio_local_model, studio_media_ai, studio_production
 from app.services.video_project import _atomic_json
 from app.services import studio_craft
 
@@ -48,6 +49,8 @@ MEDIA_WORKERS = ThreadPoolExecutor(max_workers=1, thread_name_prefix="studio-med
 MEDIA_ACTIVE = set()
 ACTIVE = set()
 AUTOMATIC = set()
+CANCEL_EVENTS = {}
+FUTURES = {}
 LOCK = RLock()
 FILE_LOCK = Lock()
 
@@ -105,13 +108,23 @@ async def validation_error(request, error):
 async def local_requests(request: Request, call_next):
     origin = request.headers.get("origin")
     expected_origin = f"{request.url.scheme}://{request.headers.get('host', '')}"
-    protected = request.url.path.startswith(("/api/v1", "/tasks", "/production"))
+    protected = request.url.path.startswith(("/api", "/tasks", "/production"))
     if (protected or request.method not in {"GET", "HEAD"}) and (
         request.headers.get("sec-fetch-site") == "cross-site"
         or (origin and origin != expected_origin)
     ):
         return JSONResponse({"detail": "Permintaan harus berasal dari Studio lokal."}, status_code=403)
     return await call_next(request)
+
+
+@app.middleware("http")
+async def local_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'self'")
+    return response
 
 
 class Asset(BaseModel):
@@ -232,13 +245,15 @@ def write_json(path, value):
         _atomic_json(path, value)
 
 
-def save_result(folder, job_id, project, job):
+def save_result(folder, job_id, project, job, cancel=None):
     result_path = folder / "jobs" / job_id / "status.json"
     automatic = job["action"] == "produce"
     progress = 0
 
     def update(stage, current, total):
         nonlocal progress
+        if cancel is not None and cancel.is_set():
+            raise studio_production.StudioCancelled()
         progress = max(progress, min(99, round(current * 100 / total)))
         write_json(result_path, {
             "id": job_id, "state": "running", "stage": stage, "progress": progress,
@@ -273,17 +288,34 @@ def save_result(folder, job_id, project, job):
             if job.get("options", {}).get("output") == "script":
                 data = studio_auto.save_script(result_path.parent, production)
             else:
-                data = studio_auto.render(folder, result_path.parent, production, update)
+                data = studio_auto.render(folder, result_path.parent, production, update, cancel=cancel)
         else:
-            data = studio_production.run(folder, result_path.parent, project, job, update)
+            data = studio_production.run(folder, result_path.parent, project, job, update, cancel=cancel)
+        if cancel is not None and cancel.is_set():
+            raise studio_production.StudioCancelled()
         result = {"id": job_id, "state": "done", "progress": 100, "action": job["action"], **data}
+    except studio_production.StudioCancelled:
+        result = {
+            "id": job_id, "state": "cancelled", "stage": "Dibatalkan", "progress": progress,
+            "action": job["action"], "files": [],
+        }
     except Exception as exc:
         result = {"id": job_id, "state": "failed", "error": str(exc), "action": job["action"]}
     with LOCK:
         try:
+            if result["state"] == "cancelled":
+                for child in result_path.parent.iterdir():
+                    if child.name == "status.json":
+                        continue
+                    if child.is_dir():
+                        shutil.rmtree(child, ignore_errors=True)
+                    else:
+                        child.unlink(missing_ok=True)
             write_json(result_path, result)
         finally:
             ACTIVE.discard(job_id)
+            CANCEL_EVENTS.pop(job_id, None)
+            FUTURES.pop(job_id, None)
             if automatic:
                 AUTOMATIC.discard(folder.name)
 
@@ -294,8 +326,52 @@ def capabilities():
     return {
         "ai": bool(model),
         "local_model": isinstance(model, tuple),
+        "model_partial": not model and studio_local_model.incomplete_model() is not None,
         "stock": bool(studio_production.stock_key()),
         "render": bool(shutil.which("ffmpeg") and shutil.which("ffprobe")),
+    }
+
+
+@app.get("/api/health")
+def health():
+    ffmpeg = shutil.which("ffmpeg")
+    ffprobe = shutil.which("ffprobe")
+    model = studio_production.llm_settings()
+    partial_model = None if model else studio_local_model.incomplete_model()
+    storage = STORAGE
+    try:
+        storage.mkdir(parents=True, exist_ok=True)
+        free_bytes = shutil.disk_usage(storage).free
+    except OSError:
+        free_bytes = 0
+    components = {
+        "render": {"ok": bool(ffmpeg and ffprobe), "ffmpeg": bool(ffmpeg), "ffprobe": bool(ffprobe)},
+        "script_model": {
+            "ok": bool(model),
+            "local": isinstance(model, tuple),
+            "partial": partial_model.name if partial_model else None,
+        },
+        "stock": {"ok": bool(studio_production.stock_key())},
+        "streamlit": {"ok": importlib.util.find_spec("streamlit") is not None},
+        "characters": {
+            "face_landmarker": (ROOT / ".studio-tools" / "face" / "face_landmarker.task").is_file(),
+            "live2d": (ROOT / ".studio-tools" / "live2d" / "live2dcubismcore.min.js").is_file(),
+            "wasm": (Path(__file__).resolve().parent / "studio_client" / "node_modules" / "@mediapipe" / "tasks-vision" / "wasm").is_dir(),
+        },
+        "craft": {
+            **{name: bool(studio_craft.web_root(name)) for name in ("filmcraft", "effectcraft")},
+            "anicraft": bool(studio_craft.ani_executable()),
+        },
+    }
+    with LOCK:
+        queue_state = {"jobs": len(ACTIVE), "media": len(MEDIA_ACTIVE)}
+        projects_count = len(list(storage.glob("*/draft.json")))
+    return {
+        "status": "ok" if components["render"]["ok"] else "degraded",
+        "version": __version__,
+        "components": components,
+        "queue": queue_state,
+        "storage": {"free_bytes": free_bytes, "projects": projects_count},
     }
 
 
@@ -512,10 +588,14 @@ def generate_media(project_id: UUID, body: MediaRequest):
 
 @app.get("/api/projects/{project_id}/media/{job_id}")
 def media_status(project_id: UUID, job_id: UUID):
+    path = project_dir(project_id) / "media" / job_id.hex / "status.json"
     with LOCK:
-        state = read_json(project_dir(project_id) / "media" / job_id.hex / "status.json")
+        state = read_json(path)
         if state["state"] == "running" and job_id.hex not in MEDIA_ACTIVE:
-            return {"state": "failed", "progress": 0, "error": "Studio berhenti sebelum hasil diterima. Periksa antrean provider."}
+            stale = {**state, "state": "failed", "progress": 0,
+                     "error": "Studio berhenti sebelum hasil diterima. Periksa antrean provider."}
+            write_json(path, stale)
+            return stale
     return state
 
 
@@ -677,6 +757,7 @@ def start_job(project_id: UUID, job: Job):
 
 def enqueue(folder, project, job):
     job_id = uuid4().hex
+    cancel = Event()
     with LOCK:
         if (STORAGE / ".trash" / folder.name).exists():
             raise HTTPException(404, "Proyek sudah dihapus.")
@@ -688,9 +769,10 @@ def enqueue(folder, project, job):
             "id": job_id, "state": "running", "stage": "Menunggu giliran", "progress": 0, "action": job["action"],
         })
         ACTIVE.add(job_id)
+        CANCEL_EVENTS[job_id] = cancel
         if job["action"] == "produce":
             AUTOMATIC.add(folder.name)
-        WORKERS.submit(save_result, folder, job_id, project, job)
+        FUTURES[job_id] = WORKERS.submit(save_result, folder, job_id, project, job, cancel)
     return {"id": job_id}
 
 
@@ -768,12 +850,53 @@ def latest_job(project_id: UUID):
     return job_status(project_id, UUID(latest.parent.name))
 
 
+@app.post("/api/projects/{project_id}/jobs/{job_id}/cancel", status_code=202)
+def cancel_job(project_id: UUID, job_id: UUID):
+    folder = project_dir(project_id) / "jobs" / job_id.hex
+    with LOCK:
+        status = read_json(folder / "status.json")
+        if status["state"] == "cancelled":
+            return status
+        if status["state"] != "running":
+            raise HTTPException(409, "Pekerjaan sudah selesai.")
+        future = FUTURES.get(job_id.hex)
+        if future is not None and future.cancel():
+            ACTIVE.discard(job_id.hex)
+            CANCEL_EVENTS.pop(job_id.hex, None)
+            FUTURES.pop(job_id.hex, None)
+            if status.get("action") == "produce":
+                AUTOMATIC.discard(project_id.hex)
+            cancelled = {
+                "id": job_id.hex, "state": "cancelled", "stage": "Dibatalkan",
+                "progress": status.get("progress", 0), "action": status.get("action"), "files": [],
+            }
+            write_json(folder / "status.json", cancelled)
+            return cancelled
+        event = CANCEL_EVENTS.get(job_id.hex)
+        if event is None:
+            stale = {
+                **status, "state": "failed", "stage": "Terhenti",
+                "error": "Studio sempat berhenti. Jalankan ulang pekerjaan.",
+            }
+            write_json(folder / "status.json", stale)
+            raise HTTPException(409, stale["error"])
+        event.set()
+        write_json(folder / "status.json", {**status, "stage": "Membatalkan…", "cancel_requested": True})
+        return {"id": job_id.hex, "state": "running", "stage": "Membatalkan…", "cancel_requested": True}
+
+
 @app.get("/api/projects/{project_id}/jobs/{job_id}")
 def job_status(project_id: UUID, job_id: UUID):
+    path = project_dir(project_id) / "jobs" / job_id.hex / "status.json"
     with LOCK:
-        status = read_json(project_dir(project_id) / "jobs" / job_id.hex / "status.json")
+        status = read_json(path)
         if status["state"] == "running" and job_id.hex not in ACTIVE:
-            return {**status, "state": "failed", "error": "Studio sempat berhenti. Jalankan ulang pekerjaan."}
+            stale = {
+                **status, "state": "failed", "stage": "Terhenti",
+                "error": "Studio sempat berhenti. Jalankan ulang pekerjaan.",
+            }
+            write_json(path, stale)
+            return stale
     return status
 
 

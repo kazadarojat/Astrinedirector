@@ -10,6 +10,22 @@
 .home-table .home-delete { color: var(--muted); }
 .home-table progress { display: block; width: 110px; margin-top: 4px; height: 7px; }
 .tool-upload { max-width: 220px; }
+.readiness-panel { margin-bottom: 16px; }
+.readiness-summary { margin: 0; }
+.readiness-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.readiness-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 4px 10px; padding: 10px 12px; border: 1px solid var(--control); background: var(--input); }
+.readiness-item strong { font-size: 13px; color: var(--ink); }
+.readiness-item p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.readiness-state { align-self: start; padding: 2px 6px; border: 1px solid currentColor; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.readiness-state.is-ready { color: var(--accent); }
+.readiness-state.is-missing { color: #9a3a24; }
+.readiness-state.is-optional { color: var(--muted); }
+:root[data-theme="dark"] .readiness-state.is-missing,
+:root[data-theme="ink"] .readiness-state.is-missing { color: #ff9f87; }
+.readiness-action { grid-column: 1 / -1; justify-self: start; font-size: 12px; }
+@media (max-width: 560px) {
+  .readiness-list { grid-template-columns: minmax(0, 1fr); }
+}
 #craft-frame { display: block; width: 100%; min-height: 650px; height: 78vh; border: 1px solid var(--control); }
 #craft-workspace [data-craft][aria-pressed="true"] { background: var(--active); border-color: var(--accent); }
 #home-workspace { width: min(100%, 840px); margin: 0 auto; }

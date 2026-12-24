@@ -256,7 +256,12 @@ def upload_description(production, timing, credits):
     return f"{project['name']}\n\n{description}\n"
 
 
-def render(folder, work, production, update):
+def render(folder, work, production, update, cancel=None):
+    with studio_production.cancellation(cancel):
+        return _render(folder, work, production, update, cancel)
+
+
+def _render(folder, work, production, update, cancel):
     project = production["project"]
     update("Menyiapkan pengisi suara dan visual", 29, 100)
     job = {
@@ -269,10 +274,13 @@ def render(folder, work, production, update):
         "alternating_voices": project["format"] == "podcast",
     }
     result = studio_production.run(
-        folder, work, project, job, lambda stage, step, total: update(stage, 30 + round(63 * step / total), 100)
+        folder, work, project, job, lambda stage, step, total: update(stage, 30 + round(63 * step / total), 100),
+        cancel=cancel,
     )
+    studio_production.check_cancelled()
     update("Memeriksa MP4 dan menyiapkan paket unggah", 94, 100)
     timing = upload_metadata(work / "video.mp4")
+    studio_production.check_cancelled()
     actual = float(timing["format"]["duration"])
     visual = next(stream for stream in timing["streams"] if stream["codec_type"] == "video")
     if (visual["width"], visual["height"]) != studio_production.UPLOAD_SIZES[project["aspect"]] or actual <= 0:
@@ -290,11 +298,15 @@ def render(folder, work, production, update):
     ]
     save_script(work, production)
     result["files"].append({"name": "naskah.txt", "label": "Naskah teks"})
+    studio_production.check_cancelled()
     with ZipFile(work / "paket-upload.zip", "w", compression=ZIP_DEFLATED) as package:
-        for file in result["files"]:
+        for index, file in enumerate(result["files"]):
+            if index % 4 == 0:
+                studio_production.check_cancelled()
             name = file["name"]
             method = ZIP_STORED if name.endswith((".mp4", ".jpg")) else ZIP_DEFLATED
             package.write(work / name, name, compress_type=method)
+    studio_production.check_cancelled()
     result["files"].insert(0, {"name": "paket-upload.zip", "label": "Paket upload ZIP"})
     if project["format"] == "talking":
         result["notes"].append("Gaya tutur pembawa acara dirender sebagai narasi dengan visual. Rekaman presenter dapat ditambahkan di editor.")

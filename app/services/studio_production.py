@@ -9,8 +9,11 @@ import re
 import shutil
 import subprocess
 import textwrap
+import time
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
-from threading import Lock
+from threading import Event, Lock, Thread
 from urllib.parse import urlencode, urljoin, urlsplit
 from uuid import UUID
 
@@ -18,6 +21,28 @@ import requests
 
 from app.services.video_project import PREPARED_FORMATS, VideoProject
 from app.services import studio_graphics, studio_local_model
+
+
+class StudioCancelled(Exception):
+    """Raised when a Studio job is cancelled between or during media operations."""
+
+
+_CANCEL = ContextVar("studio_cancel", default=None)
+
+
+@contextmanager
+def cancellation(event):
+    token = _CANCEL.set(event)
+    try:
+        yield
+    finally:
+        _CANCEL.reset(token)
+
+
+def check_cancelled():
+    event = _CANCEL.get()
+    if event is not None and event.is_set():
+        raise StudioCancelled()
 
 FORMATS = {
     "documentary": "Dokumenter berbasis fakta, dengan pembuka, konteks, bukti, dan penutup reflektif",
@@ -126,9 +151,35 @@ def ffmpeg(*arguments, timeout=1800, cwd=None):
         if arg == "-i":
             command.extend(["-protocol_whitelist", "file,pipe"])
         command.append(arg)
-    result = subprocess.run(command, capture_output=True, timeout=timeout, cwd=cwd)
-    if result.returncode:
-        error = result.stderr.decode(errors="replace").strip().splitlines()
+    if _CANCEL.get() is None:
+        result = subprocess.run(command, capture_output=True, timeout=timeout, cwd=cwd)
+        if result.returncode:
+            error = result.stderr.decode(errors="replace").strip().splitlines()
+            raise ValueError(f"FFmpeg gagal memproses media. {error[-1] if error else 'Cek format file sumber.'}")
+        return
+    check_cancelled()
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd)
+    try:
+        deadline = time.monotonic() + timeout
+        while True:
+            check_cancelled()
+            if time.monotonic() >= deadline:
+                raise subprocess.TimeoutExpired(command, timeout)
+            try:
+                _, stderr = process.communicate(timeout=0.2)
+                break
+            except subprocess.TimeoutExpired:
+                continue
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+    if process.returncode:
+        error = stderr.decode(errors="replace").strip().splitlines()
         raise ValueError(f"FFmpeg gagal memproses media. {error[-1] if error else 'Cek format file sumber.'}")
 
 
@@ -280,10 +331,12 @@ def stock_clip(chapter, aspect, work):
         raise ValueError("Isi PEXELS_API_KEY di .env untuk mengambil video stok.")
     query = urlencode({"query": chapter["stock"], "orientation": aspect, "per_page": 8})
     target = work / f"stock-{chapter['id']}.mp4"
+    check_cancelled()
     try:
         response = requests.get("https://api.pexels.com/v1/videos/search?" + query,
                                 headers={"Authorization": key}, timeout=(10, 35), allow_redirects=False)
         response.raise_for_status()
+        check_cancelled()
         for video in response.json()["videos"]:
             clips = [clip for clip in video["video_files"]
                      if clip.get("file_type") == "video/mp4" and clip.get("width") and clip.get("height")
@@ -382,6 +435,7 @@ def credit_line(item):
 
 def download_stock(url, target, *, photo=False):
     for _ in range(4):
+        check_cancelled()
         address = urlsplit(url)
         host = address.hostname or ""
         allowed = host in {"images.pexels.com", "api.openverse.org", "thumb.wikimedia.org", "upload.wikimedia.org"} if photo else (
@@ -400,6 +454,7 @@ def download_stock(url, target, *, photo=False):
                 with temporary.open("wb") as handle:
                     size = 0
                     for block in response.iter_content(1024 * 1024):
+                        check_cancelled()
                         size += len(block)
                         if size > (16 if photo else 128) * 1024 * 1024:
                             raise ValueError("Ukuran media stok melebihi batas.")
@@ -463,6 +518,7 @@ def synth_music(destination, mood, duration, work):
 
 def chapter_audio(folder, work, chapter, project, voice_choice, rate=1.0):
     chapter_id = chapter["id"]
+    check_cancelled()
     if chapter["audio"]:
         return asset_path(folder, chapter["audio"]), None, chapter["seconds"]
     if voice_choice == "recorded" and chapter["footage"] and Path(chapter["footage"]["name"]).suffix.lower() not in IMAGES:
@@ -489,6 +545,7 @@ def chapter_audio(folder, work, chapter, project, voice_choice, rate=1.0):
         if not output.is_file():
             temporary = work / f"speech-{chapter_id}.mp3"
             marks = voice.tts(chapter["script"], name, rate, str(temporary))
+            check_cancelled()
             if not marks or not temporary.is_file() or not temporary.stat().st_size:
                 raise ValueError(f"Voice-over gagal untuk «{chapter['title']}». Cek internet atau unggah audio.")
             voice.create_subtitle(marks, chapter["script"], str(captions))
@@ -537,7 +594,13 @@ def chapter_metadata(rows):
     return "".join(chunks)
 
 
-def run(folder, work, project, job, update):
+def run(folder, work, project, job, update, cancel=None):
+    with cancellation(cancel):
+        return _run(folder, work, project, job, update)
+
+
+def _run(folder, work, project, job, update):
+    check_cancelled()
     chapters = [row for row in project["chapters"] if not job["chapter"] or row["id"] == job["chapter"]]
     if job["action"] == "write":
         return write_script(project, chapters, update)
@@ -575,6 +638,7 @@ def run(folder, work, project, job, update):
     rows = []
     stock_fallbacks = 0
     for index, chapter in enumerate(chapters):
+        check_cancelled()
         update(f"Menyiapkan {chapter['title']}", index, max(1, len(chapters) * (3 if video else 1)))
         voice_choice = job["voice"]
         if job.get("alternating_voices") and index % 2:
@@ -623,10 +687,12 @@ def run(folder, work, project, job, update):
             footage = prepare_clip(chapter, size, footage, work, seconds, editable)
             if chapter.get("overlay"):
                 footage = overlay_clip(folder, work, chapter, size, footage)
+            check_cancelled()
         rows.append({"chapter": chapter, "audio": audio, "captions": captions, "seconds": seconds, "footage": footage})
 
     music = None
     if needs_music:
+        check_cancelled()
         update("Menyiapkan musik", len(chapters), max(1, len(chapters) * (3 if video else 1)))
         if job["mood"] == "upload":
             if not project["bgm"]:
@@ -641,6 +707,7 @@ def run(folder, work, project, job, update):
             publish("musik.mp3", "Musik latar")
 
     if "audio" in outputs:
+        check_cancelled()
         if not any(row["audio"] for row in rows):
             raise ValueError("Pilih voice-over otomatis, audio kamera, atau unggah audio untuk mengekspor track suara.")
         # Normalize each chapter to cover the same timeline, including silent gaps.
@@ -658,6 +725,7 @@ def run(folder, work, project, job, update):
         publish("narasi.mp3", "Track suara")
 
     if "subtitle" in outputs:
+        check_cancelled()
         offset = 0
         blocks = []
         estimated = False
@@ -676,6 +744,7 @@ def run(folder, work, project, job, update):
         publish("subtitle.srt", "Subtitle SRT")
 
     if video:
+        check_cancelled()
         engine = VideoProject(folder / "render")
         scenes = [{
             "id": UUID(row["chapter"]["id"]).hex,
@@ -690,15 +759,47 @@ def run(folder, work, project, job, update):
         })
         total = len(rows) * 3 + 2
         progress = 0
+        cancel = _CANCEL.get()
 
         def on_stage(stage, reused):
             nonlocal progress
+            if cancel is not None and cancel.is_set():
+                engine.cancel(revision["revision_id"])
+                return
             progress += 1
             label = {"audio": "Audio bab", "timing": "Timing bab", "scene": "Merender adegan",
                      "assembly": "Menyatukan bab", "export": "Menyelesaikan video"}[stage.kind]
             update(label + (" · dari cache" if reused else ""), total + progress, total * 2)
 
-        status = engine.render(revision["revision_id"], stage_timeout=1800, on_stage=on_stage)
+        watcher = None
+        stop_watcher = Event()
+        if cancel is not None:
+            def cancel_render():
+                while not stop_watcher.wait(0.15):
+                    if cancel.is_set():
+                        try:
+                            engine.cancel(revision["revision_id"])
+                        except Exception:
+                            pass
+                        return
+
+            watcher = Thread(target=cancel_render, name="studio-cancel", daemon=True)
+            watcher.start()
+        try:
+            status = engine.render(revision["revision_id"], stage_timeout=1800, on_stage=on_stage)
+        except Exception:
+            if cancel is not None and cancel.is_set():
+                try:
+                    engine.cancel(revision["revision_id"])
+                except Exception:
+                    pass
+                raise StudioCancelled() from None
+            raise
+        finally:
+            stop_watcher.set()
+            if watcher is not None:
+                watcher.join(timeout=1)
+        check_cancelled()
         metadata = work / "chapters.ffmeta"
         metadata.write_text(chapter_metadata(rows), encoding="utf-8")
         subtitle = ["-f", "srt", "-i", work / "subtitle.srt", "-map", "2:0", "-c:s", "mov_text"] if "subtitle" in outputs else []
@@ -730,6 +831,7 @@ def run(folder, work, project, job, update):
                "-map_metadata", 1, "-map_chapters", 1, "-metadata", f"title={project['name']}",
                *video_codec, *audio_codec,
                "-movflags", "+faststart", work / "video.mp4", cwd=work if style else None)
+        check_cancelled()
         publish("video.mp4", "Video MP4")
 
     if credits:
