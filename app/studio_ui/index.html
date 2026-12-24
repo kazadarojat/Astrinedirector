@@ -12,10 +12,10 @@
   <script defer src="/studio-workspace.js?v=character-modes-1"></script>
   <script defer src="/studio-agent.js?v=filmcraft-1"></script>
   <script defer src="/studio-cut.js?v=tracks-2"></script>
-  <script defer src="/studio-tools.js?v=readiness-2"></script>
+  <script defer src="/studio-tools.js?v=readiness-3"></script>
   <script defer src="/studio-craft.js?v=filmcraft-route-1"></script>
   <script defer src="/studio-filmcraft.js?v=2"></script>
-  <link rel="stylesheet" href="/studio-tools.css?v=readiness-1">
+  <link rel="stylesheet" href="/studio-tools.css?v=readiness-2">
 </head>
 <body>
 <main class="shell">
@@ -133,6 +133,13 @@
           <label>WaveSpeed · Produksi lanjutan<input name="wavespeed" type="password" autocomplete="off"></label>
         </div>
         <p class="hint">Kolom kunci yang kosong mempertahankan kunci tersimpan. Konfigurasi OpenAI/Ollama, Pexels, dan WaveSpeed dipakai bersama Produksi lanjutan.</p>
+        <div class="edit-controls" id="provider-clear-box" hidden>
+          <label class="check" data-clear="key"><input type="checkbox" name="clear" value="key"> Hapus kunci provider</label>
+          <label class="check" data-clear="fal_key"><input type="checkbox" name="clear" value="fal_key"> Hapus kunci fal</label>
+          <label class="check" data-clear="pexels"><input type="checkbox" name="clear" value="pexels"> Hapus kunci Pexels</label>
+          <label class="check" data-clear="wavespeed"><input type="checkbox" name="clear" value="wavespeed"> Hapus kunci WaveSpeed</label>
+        </div>
+        <p class="hint">Centang untuk menghapus kunci tersimpan di konfigurasi lokal. Variabel lingkungan tidak diubah.</p>
         <details><summary>ID model media fal</summary><div id="provider-models" class="edit-controls"></div></details>
         <div class="workspace-actions"><button class="primary">Simpan pengaturan</button><button type="button" id="providers-production">Buka Produksi lanjutan</button></div>
         <p id="providers-status" class="hint" role="status"></p>
@@ -158,7 +165,10 @@
         <label>Arahan<textarea id="mediaai-prompt" maxlength="1200" rows="3"></textarea></label>
         <label id="mediaai-duration-box" hidden>Durasi<select id="mediaai-duration"><option>5</option><option>10</option></select></label>
         <p class="hint">Pemrosesan menggunakan akun fal dan mengirim file yang dipilih ke provider. Tarif serta retensi mengikuti akun dan model.</p>
-        <button type="submit" class="primary" id="mediaai-submit">Proses media</button>
+        <div class="workspace-actions">
+          <button type="submit" class="primary" id="mediaai-submit">Proses media</button>
+          <button type="button" id="mediaai-cancel" hidden>Batalkan</button>
+        </div>
         <p id="mediaai-status" class="hint" role="status"></p>
       </form>
       <section class="panel">

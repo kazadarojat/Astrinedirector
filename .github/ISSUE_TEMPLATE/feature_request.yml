@@ -1,5 +1,5 @@
-name: ✨ 增加功能 | Feature Request
-description: 为此项目提出一个新想法或建议 | Suggest a new idea for this project
+name: ✨ Fitur baru | Feature request
+description: Usulkan ide atau peningkatan untuk proyek ini | Suggest an idea or improvement for this project
 title: "[Feature]: "
 labels:
   - enhancement
@@ -7,23 +7,23 @@ labels:
 body:
   - type: textarea
     attributes:
-      label: 需求描述 | Problem Statement
+      label: Masalah atau kebutuhan | Problem statement
       description: |
-        请描述您希望解决的问题或需求 
-        Please describe the problem you want to solve
+        Jelaskan masalah atau kebutuhan yang ingin diselesaikan
+        Describe the problem or need you want to solve
       placeholder: |
-        我在使用过程中遇到了...
-        I encountered... when using this project
+        Saat menggunakan Studio, saya kesulitan...
+        While using Studio, I struggle to...
     validations:
       required: true
   - type: textarea
     attributes:
-      label: 建议的解决方案 | Proposed Solution
+      label: Usulan solusi | Proposed solution
       description: |
-        请描述您认为可行的解决方案或实现方式
-        Please describe your suggested solution or implementation
+        Jelaskan solusi atau perilaku yang diharapkan
+        Describe your suggested solution or expected behavior
       placeholder: |
-        可以考虑添加...功能来解决这个问题
-        Consider adding... feature to address this issue
+        Sebaiknya Studio dapat...
+        Studio could...
     validations:
       required: true

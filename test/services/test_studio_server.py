@@ -24,9 +24,12 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(studio, "FUTURES", {})
     pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="studio-test")
     monkeypatch.setattr(studio, "WORKERS", pool)
+    media_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="studio-media-test")
+    monkeypatch.setattr(studio, "MEDIA_WORKERS", media_pool)
     with TestClient(studio.app, base_url="http://localhost") as test_client:
         yield test_client, pool
     pool.shutdown(wait=True, cancel_futures=True)
+    media_pool.shutdown(wait=True, cancel_futures=True)
 
 
 def make_project(client):
@@ -79,6 +82,16 @@ def test_security_headers_and_health_shape(client):
     assert set(data["queue"]) == {"jobs", "media"}
     assert isinstance(data["storage"]["free_bytes"], int)
     assert isinstance(data["storage"]["projects"], int)
+
+
+def test_health_status_requires_script_model(client, monkeypatch):
+    http, _ = client
+    monkeypatch.setattr(studio.shutil, "which", lambda name: "/bin/" + name)
+    monkeypatch.setattr(studio_production, "llm_settings", lambda: None)
+    monkeypatch.setattr(studio.studio_local_model, "incomplete_model", lambda: None)
+    assert http.get("/api/health").json()["status"] == "degraded"
+    monkeypatch.setattr(studio_production, "llm_settings", lambda: ("server", "model"))
+    assert http.get("/api/health").json()["status"] == "ok"
 
 
 def test_cancel_running_job_cleans_partial_output(client, monkeypatch):
@@ -152,7 +165,80 @@ def test_cancelling_finished_job_is_rejected(client, monkeypatch):
     response = http.post(route + "/jobs", json={"action": "export", "outputs": ["script"]})
     job_url = route + "/jobs/" + response.json()["id"]
     wait_for(http, job_url, lambda item: item["state"] == "done")
+    job_folder = studio.STORAGE / route.rsplit("/", 1)[-1] / "jobs" / response.json()["id"]
+    assert (job_folder / "request.json").is_file()
     assert http.post(job_url + "/cancel").status_code == 409
+
+
+def test_recover_jobs_resumes_persisted_requests(client, monkeypatch):
+    http, _ = client
+    route = make_project(http)
+    project = http.get(route).json()
+    jobs = studio.STORAGE / route.rsplit("/", 1)[-1] / "jobs"
+
+    resumable = uuid4().hex
+    (jobs / resumable).mkdir(parents=True)
+    (jobs / resumable / "request.json").write_text(json.dumps({
+        "job": {"action": "export", "outputs": ["script"]}, "project": project,
+    }), encoding="utf-8")
+    (jobs / resumable / "status.json").write_text(json.dumps({
+        "id": resumable, "state": "running", "stage": "Memproses", "progress": 10, "action": "export",
+    }), encoding="utf-8")
+
+    incomplete = uuid4().hex
+    (jobs / incomplete).mkdir()
+    (jobs / incomplete / "status.json").write_text(json.dumps({
+        "id": incomplete, "state": "running", "stage": "Memproses", "progress": 10, "action": "export",
+    }), encoding="utf-8")
+
+    cancelling = uuid4().hex
+    (jobs / cancelling).mkdir()
+    (jobs / cancelling / "request.json").write_text(json.dumps({
+        "job": {"action": "export", "outputs": ["script"]}, "project": project,
+    }), encoding="utf-8")
+    (jobs / cancelling / "status.json").write_text(json.dumps({
+        "id": cancelling, "state": "running", "stage": "Membatalkan…", "progress": 20,
+        "action": "export", "cancel_requested": True,
+    }), encoding="utf-8")
+    (jobs / cancelling / "partial.bin").write_bytes(b"partial")
+
+    monkeypatch.setattr(studio_production, "run", lambda *args, **kwargs: {"files": []})
+    studio.recover_jobs()
+
+    assert wait_for(http, route + "/jobs/" + resumable, lambda item: item["state"] == "done")["state"] == "done"
+    assert http.get(route + "/jobs/" + incomplete).json()["state"] == "failed"
+    assert http.get(route + "/jobs/" + cancelling).json()["state"] == "cancelled"
+    assert [item.name for item in (jobs / cancelling).iterdir()] == ["status.json"]
+    deadline = time.monotonic() + 2
+    while studio.ACTIVE and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert not studio.ACTIVE
+
+
+def test_media_job_can_be_cancelled(client, monkeypatch):
+    http, _ = client
+    route = make_project(http)
+    asset = uuid4().hex
+    assert http.put(route + f"/assets/{asset}?name=foto.png", content=b"image").status_code == 200
+    monkeypatch.setattr(studio.studio_media_ai, "provider_state", lambda: {"configured": {"fal_key": True}})
+
+    def slow_media(folder, source, reference, mode, style, prompt, duration, cancel=None):
+        while not cancel.is_set():
+            time.sleep(0.01)
+        raise studio_production.StudioCancelled()
+
+    monkeypatch.setattr(studio.studio_media_ai, "run_media", slow_media)
+    response = http.post(route + "/media", json={"mode": "restyle", "source": {"id": asset, "name": "foto.png"}})
+    assert response.status_code == 202, response.text
+    media_url = route + "/media/" + response.json()["id"]
+    wait_for(http, media_url, lambda item: item.get("stage") == "Provider memproses media")
+
+    cancelled = http.post(media_url + "/cancel")
+    assert cancelled.status_code == 202
+    assert cancelled.json()["cancel_requested"] is True
+    status = wait_for(http, media_url, lambda item: item["state"] == "cancelled")
+    assert status["stage"] == "Dibatalkan"
+    assert http.post(media_url + "/cancel").json()["state"] == "cancelled"
 
 
 def test_stale_running_status_is_persisted_as_failed(client):

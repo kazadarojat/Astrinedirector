@@ -1,6 +1,7 @@
 """Shared provider configuration and media generation."""
 
 import os
+import time
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -26,6 +27,7 @@ class Providers(BaseModel):
     fal_key: str = Field(default="", max_length=1000)
     pexels: str = Field(default="", max_length=1000)
     wavespeed: str = Field(default="", max_length=1000)
+    clear: list[Literal["key", "fal_key", "pexels", "wavespeed"]] = Field(default_factory=list, max_length=4)
     models: dict[str, str] = Field(default_factory=dict)
 
 
@@ -63,29 +65,56 @@ def save_providers(body):
     if any(key not in MODELS or not re.fullmatch(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+){1,5}", value)
            or any(part in {".", ".."} for part in value.split("/")) for key, value in body.models.items()):
         raise ValueError("ID model fal tidak valid.")
+    clear = set(body.clear)
+    if "key" in clear:
+        if body.provider not in {"openai", "ollama"}:
+            raise ValueError("Kunci provider hanya tersimpan untuk OpenAI atau Ollama.")
+        if body.key.strip():
+            raise ValueError("Kosongkan isian kunci atau batalkan hapus kunci.")
+    for field, key in (("fal_key", "astrine_fal_key"), ("pexels", "pexels_api_keys"), ("wavespeed", "wavespeed_api_keys")):
+        value = getattr(body, field).strip()
+        if value and field in clear:
+            raise ValueError("Kosongkan isian kunci atau batalkan hapus kunci.")
     updates = {"astrine_llm": body.provider, "astrine_media_models": body.models}
     if body.provider in {"openai", "ollama"}:
         updates.update({"llm_provider": body.provider, f"{body.provider}_model_name": body.model.strip(),
                         f"{body.provider}_base_url": str(body.endpoint).rstrip("/")})
         if body.key.strip():
             updates[f"{body.provider}_api_key"] = body.key.strip()
+        elif "key" in clear:
+            updates[f"{body.provider}_api_key"] = ""
     for field, key in (("fal_key", "astrine_fal_key"), ("pexels", "pexels_api_keys"), ("wavespeed", "wavespeed_api_keys")):
         value = getattr(body, field).strip()
         if value:
             updates[key] = value if field == "fal_key" else [value]
+        elif field in clear:
+            updates[key] = "" if field == "fal_key" else []
     config.update_config_values_nonblocking(config.app, updates)
     config.try_save_config()
 
 
-def run_media(folder, source, reference, mode, style, prompt, duration):
-    from fal_client import SyncClient
+def _check_cancel(cancel, handle=None):
+    if cancel is None or not cancel.is_set():
+        return
+    if handle is not None:
+        try:
+            handle.cancel()
+        except Exception:
+            pass
+    raise studio_production.StudioCancelled()
+
+
+def run_media(folder, source, reference, mode, style, prompt, duration, cancel=None):
+    from fal_client import Completed, SyncClient
 
     data = settings()
     key = data.get("astrine_fal_key") or os.getenv("FAL_KEY")
     if not key:
         raise ValueError("Simpan kunci fal di API & Provider.")
+    _check_cancel(cancel)
     client = SyncClient(key=key)
     primary = client.upload_file(source)
+    _check_cancel(cancel)
     if mode == "restyle":
         args = {"image_url": primary, "prompt": f"Restyle this image as {style}. Preserve subject and composition. {prompt}"}
     elif mode == "video-restyle":
@@ -98,8 +127,28 @@ def run_media(folder, source, reference, mode, style, prompt, duration):
                 "character_orientation": "video", "keep_original_sound": False, "prompt": prompt}
     else:
         args = {"video_url": primary, "audio_url": client.upload_file(reference)}
-    result = client.subscribe(data.get("astrine_media_models", {}).get(mode, MODELS[mode]), arguments=args,
-                              interval=2, client_timeout=1800)
+    _check_cancel(cancel)
+    handle = client.submit(data.get("astrine_media_models", {}).get(mode, MODELS[mode]), args, start_timeout=1800)
+    deadline = time.monotonic() + 1800
+    while True:
+        _check_cancel(cancel, handle)
+        if time.monotonic() >= deadline:
+            try:
+                handle.cancel()
+            except Exception:
+                pass
+            raise ValueError("Provider melebihi batas waktu 30 menit.")
+        status = handle.status()
+        if isinstance(status, Completed):
+            break
+        if cancel is not None:
+            if cancel.wait(1.0):
+                _check_cancel(cancel, handle)
+        else:
+            time.sleep(1.0)
+    _check_cancel(cancel, handle)
+    result = handle.get(interval=0.5)
+    _check_cancel(cancel)
     url = (result["images"][0] if mode == "restyle" else result["video"])["url"]
     parsed = urlsplit(url)
     if parsed.scheme != "https" or not parsed.hostname or not (
@@ -117,10 +166,12 @@ def run_media(folder, source, reference, mode, style, prompt, duration):
             with target.open("wb") as output:
                 size = 0
                 for chunk in response.iter_content(1024 * 128):
+                    _check_cancel(cancel)
                     size += len(chunk)
                     if size > 300 * 1024 * 1024:
                         raise ValueError("Hasil melebihi 300 MB.")
                     output.write(chunk)
+        _check_cancel(cancel)
         if mode == "restyle":
             from PIL import Image
             with Image.open(target) as image:

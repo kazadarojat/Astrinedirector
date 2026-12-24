@@ -44,6 +44,10 @@ def check_cancelled():
     if event is not None and event.is_set():
         raise StudioCancelled()
 
+
+def _ass_color(value):
+    return "&H00" + "".join(value[index:index + 2] for index in (5, 3, 1))
+
 FORMATS = {
     "documentary": "Dokumenter berbasis fakta, dengan pembuka, konteks, bukti, dan penutup reflektif",
     "talking": "Talking head, dengan gaya tutur langsung ke kamera dan transisi alami",
@@ -816,9 +820,8 @@ def _run(folder, work, project, job, update):
             style = None
         position = {"bottom": 2, "middle": 5, "top": 8}.get(job.get("caption_placement"))
         if subtitle and position:
-            color = lambda value: "&H00" + "".join(value[index:index + 2] for index in (5, 3, 1))
             style = (f"FontName={job['caption_font']},FontSize={job['caption_size']},Alignment={position},"
-                     f"PrimaryColour={color(job['caption_color'])},OutlineColour={color(job['caption_outline'])},"
+                     f"PrimaryColour={_ass_color(job['caption_color'])},OutlineColour={_ass_color(job['caption_outline'])},"
                      f"Outline={job['caption_width']},BorderStyle={3 if job['caption_box'] else 1},Shadow=0,MarginV=20")
         if style:
             video_codec = ["-vf", f"subtitles=subtitle.srt:force_style='{style}'",

@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Panduan penggunaan | User guide
+    url: https://github.com/kazadarojat/Astrinedirector/blob/main/STUDIO.md
+    about: Instalasi, fitur, konfigurasi, dan batasan Astrine Studio | Astrine Studio setup, features, configuration, and limits
+  - name: Kebijakan keamanan | Security policy
+    url: https://github.com/kazadarojat/Astrinedirector/blob/main/.github/SECURITY.md
+    about: Cara melaporkan kerentanan secara privat | How to report a vulnerability privately

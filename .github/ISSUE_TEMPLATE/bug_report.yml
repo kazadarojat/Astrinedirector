@@ -1,5 +1,5 @@
-name: 🐛 Bug | Bug Report
-description: 报告错误或异常问题 | Report an error or unexpected behavior
+name: 🐛 Bug | Laporan bug
+description: Laporkan kesalahan atau perilaku tak terduga | Report an error or unexpected behavior
 title: "[Bug]: "
 labels:
   - bug
@@ -8,80 +8,79 @@ body:
   - type: markdown
     attributes:
       value: |
-        **提交问题前，请先阅读 [STUDIO.md](https://github.com/kazadarojat/Astrinedirector/blob/main/STUDIO.md) 和 [README.md](https://github.com/kazadarojat/Astrinedirector/blob/main/README.md)。**
-        
-        **Before submitting an issue, please read [STUDIO.md](https://github.com/kazadarojat/Astrinedirector/blob/main/STUDIO.md) and [README.md](https://github.com/kazadarojat/Astrinedirector/blob/main/README.md).**
-        
+        **Baca [STUDIO.md](https://github.com/kazadarojat/Astrinedirector/blob/main/STUDIO.md) dan [README.md](https://github.com/kazadarojat/Astrinedirector/blob/main/README.md) sebelum mengirim laporan.**
+
+        **Please read [STUDIO.md](https://github.com/kazadarojat/Astrinedirector/blob/main/STUDIO.md) and [README.md](https://github.com/kazadarojat/Astrinedirector/blob/main/README.md) before submitting an issue.**
   - type: textarea
     attributes:
-      label: 问题描述 | Current Behavior
+      label: Deskripsi masalah | Current behavior
       description: |
-        描述您遇到的问题
+        Jelaskan masalah yang terjadi
         Describe the issue you're experiencing
       placeholder: |
-        当我执行...操作时，程序出现了...问题
-        When I perform..., the program shows...
+        Saat saya..., Studio menampilkan...
+        When I..., Studio shows...
     validations:
       required: true
   - type: textarea
     attributes:
-      label: 重现步骤 | Steps to Reproduce
+      label: Langkah reproduksi | Steps to reproduce
       description: |
-        详细描述如何重现此问题
-        Describe in detail how to reproduce this issue
+        Jelaskan cara mereproduksi masalah
+        Describe how to reproduce the issue
       placeholder: |
-        1. 打开...
-        2. 点击...
-        3. 出现错误...
-        
+        1. Buka...
+        2. Klik...
+        3. Muncul kesalahan...
+
         1. Open...
-        2. Click on...
+        2. Click...
         3. Error occurs...
     validations:
       required: true
   - type: textarea
     attributes:
-      label: 错误日志 | Error Logs
+      label: Log kesalahan | Error logs
       description: |
-        请提供相关错误信息或日志（注意不要包含敏感信息）
-        Please provide any error messages or logs (be careful not to include sensitive information)
+        Sertakan pesan kesalahan atau log yang relevan. Jangan pernah menuliskan API key, token, atau data pribadi.
+        Include relevant error messages or logs. Never include API keys, tokens, or personal data.
       placeholder: |
-        错误信息、日志或截图...
+        Pesan kesalahan, log, atau tangkapan layar...
         Error messages, logs, or screenshots...
     validations:
       required: true
   - type: input
     attributes:
-      label: Python 版本 | Python Version
+      label: Versi Python | Python version
       description: |
-        您使用的 Python 版本
+        Versi Python yang digunakan
         The Python version you're using
-      placeholder: v3.13.0, v3.10.0, etc.
+      placeholder: 3.11 / 3.12
     validations:
       required: true
   - type: input
     attributes:
-      label: 操作系统 | Operating System
+      label: Sistem operasi | Operating system
       description: |
-        您的操作系统信息
-        Your operating system information
-      placeholder: macOS 14.1, Windows 11, Ubuntu 22.04, etc.
+        Sistem operasi dan versi browser yang digunakan
+        Operating system and browser version
+      placeholder: Windows 11, Brave 1.x
     validations:
       required: true
   - type: input
     attributes:
-      label: Astrine Studio 版本 | Version
+      label: Versi Astrine Studio | Astrine Studio version
       description: |
-        您使用的 Astrine Studio 版本
-        The version of Astrine Studio you're using
-      placeholder: v1.2.2, etc.
+        Versi atau commit yang digunakan
+        Version or commit you're running
+      placeholder: main / commit hash
     validations:
       required: true
   - type: textarea
     attributes:
-      label: 补充信息 | Additional Information
+      label: Informasi tambahan | Additional information
       description: |
-        其他对解决问题有帮助的信息（如截图、视频等）
-        Any other information that might help solve the issue (screenshots, videos, etc.)
+        Informasi lain yang membantu, tanpa data sensitif
+        Any other helpful information, without sensitive data
     validations:
       required: false

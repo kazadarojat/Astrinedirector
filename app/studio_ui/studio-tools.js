@@ -7,7 +7,7 @@ const mediaModes = {
 };
 const mediaTypes = {image: /\.(png|jpe?g|webp)$/i, video: /\.(mp4|mov|mkv|webm)$/i, audio: agentAudio};
 const mediaAccept = {image: ".png,.jpg,.jpeg,.webp", video: ".mp4,.mov,.mkv,.webm", audio: ".mp3,.wav,.m4a,.aac,.flac,.ogg"};
-let homeTimer, mediaBusy = false, mediaProject, mediaResult, readinessBusy = false;
+let homeTimer, mediaBusy = false, mediaJob, mediaProject, mediaResult, readinessBusy = false, providerConfigured = {};
 const storageNumber = new Intl.NumberFormat("id-ID", {maximumFractionDigits: 1});
 
 function formatStorage(bytes) {
@@ -227,6 +227,21 @@ function refreshHome() {
 }
 
 const providerForm = $("providers-form");
+function syncProviderClear(configured = providerConfigured, provider = $("providers-form").elements.namedItem("provider").value) {
+  const box = $("provider-clear-box");
+  let any = false;
+  for (const label of box.querySelectorAll("label[data-clear]")) {
+    const key = label.dataset.clear;
+    const input = label.querySelector("input");
+    input.checked = false;
+    const available = Boolean(configured[key]) && (key !== "key" || ["openai", "ollama"].includes(provider));
+    label.hidden = !available;
+    input.disabled = !available;
+    any = any || available;
+  }
+  box.hidden = !any;
+}
+
 function showProviders(state) {
   for (const key of ["provider", "model", "endpoint"]) providerForm.elements.namedItem(key).value = state[key] || "";
   for (const [key, configured] of Object.entries(state.configured)) {
@@ -234,6 +249,8 @@ function showProviders(state) {
     input.value = "";
     input.placeholder = configured ? "Kunci tersimpan" : "Belum diatur";
   }
+  providerConfigured = state.configured;
+  syncProviderClear(providerConfigured, state.provider);
   $("provider-models").replaceChildren(...Object.entries(state.models).map(([mode, value]) => {
     const label = element("label", mediaModes[mode][0]);
     const input = element("input");
@@ -266,6 +283,8 @@ function syncMediaSelectors() {
     $(id === "source" ? "mediaai-upload" : "mediaai-reference-upload").accept = mediaAccept[type];
   }
   $("mediaai-submit").disabled = mediaBusy || !project;
+  $("mediaai-cancel").hidden = !(mediaBusy && mediaJob);
+  $("mediaai-cancel").disabled = false;
 }
 
 function openStudioTool(mode) {
@@ -297,6 +316,8 @@ $("providers-production").onclick = () => {
   selectMode("production");
 };
 
+providerForm.elements.namedItem("provider").onchange = () => syncProviderClear();
+
 providerForm.onsubmit = async (event) => {
   event.preventDefault();
   const button = event.submitter;
@@ -304,10 +325,11 @@ providerForm.onsubmit = async (event) => {
   try {
     const body = Object.fromEntries(new FormData(providerForm));
     body.models = Object.fromEntries([...$("provider-models").querySelectorAll("input")].map((input) => [input.dataset.model, input.value]));
+    body.clear = [...$("provider-clear-box").querySelectorAll("input[name='clear']:checked")].map((input) => input.value);
     showProviders(await api("/api/provider-settings", {method: "PUT", headers, body: JSON.stringify(body)}));
     $("production-controls").removeAttribute("src");
     capabilities = await api("/api/capabilities");
-    $("providers-status").textContent = "Pengaturan tersimpan.";
+    $("providers-status").textContent = body.clear.length ? "Pengaturan dan kunci tersimpan diperbarui." : "Pengaturan tersimpan.";
   } catch (error) { $("providers-status").textContent = error.message; }
   finally { button.disabled = false; }
 };
@@ -357,6 +379,10 @@ async function watchMedia(jobId, version, url) {
       await new Promise((resolve) => setTimeout(resolve, 3500));
     }
   } while (result.state === "running");
+  if (result.state === "cancelled") {
+    $("mediaai-status").textContent = "Media dibatalkan.";
+    return;
+  }
   if (result.state === "failed") throw new Error(result.error);
   mediaResult = result.asset;
   const assetUrl = agentAssetUrl(result.asset);
@@ -375,12 +401,23 @@ async function restoreMedia() {
   const version = generation;
   const url = path();
   mediaBusy = true;
+  mediaJob = null;
   syncMediaSelectors();
   try {
     const latest = await api(url + "/media");
-    if (latest && version === generation) await watchMedia(latest.id, version, url);
+    if (latest && version === generation) {
+      if (latest.state === "running") {
+        mediaJob = {url, id: latest.id, version};
+        syncMediaSelectors();
+      }
+      await watchMedia(latest.id, version, url);
+    }
   } catch (error) { if (version === generation) $("mediaai-status").textContent = error.message; }
-  finally { mediaBusy = false; syncMediaSelectors(); }
+  finally {
+    if (version === generation) mediaJob = null;
+    mediaBusy = false;
+    syncMediaSelectors();
+  }
 }
 
 async function mediaInput(url, file, selected, type) {
@@ -394,6 +431,19 @@ async function mediaInput(url, file, selected, type) {
   return api(url + "/assets/" + crypto.randomUUID() + "?name=" + encodeURIComponent(file.name), {method: "PUT", body: file});
 }
 
+$("mediaai-cancel").onclick = async () => {
+  if (!mediaJob || !mediaBusy) return;
+  const button = $("mediaai-cancel");
+  button.disabled = true;
+  try {
+    await api(mediaJob.url + "/media/" + mediaJob.id + "/cancel", {method: "POST", headers});
+    $("mediaai-status").textContent = "Membatalkan…";
+  } catch (error) {
+    $("mediaai-status").textContent = error.message;
+    button.disabled = false;
+  }
+};
+
 $("mediaai-form").onsubmit = async (event) => {
   event.preventDefault();
   if (!project || mediaBusy) return;
@@ -402,6 +452,7 @@ $("mediaai-form").onsubmit = async (event) => {
   const mode = $("mediaai-mode").value;
   const [_, , main, second] = mediaModes[mode];
   mediaBusy = true;
+  mediaJob = null;
   syncMediaSelectors();
   $("mediaai-status").textContent = "Menyiapkan media…";
   try {
@@ -415,7 +466,14 @@ $("mediaai-form").onsubmit = async (event) => {
     const job = await api(url + "/media", {method: "POST", headers, body: JSON.stringify({
       mode, source, reference, style, prompt: $("mediaai-prompt").value, duration: Number($("mediaai-duration").value),
     })});
+    if (version !== generation) return;
+    mediaJob = {url, id: job.id, version};
+    syncMediaSelectors();
     await watchMedia(job.id, version, url);
   } catch (error) { if (version === generation) $("mediaai-status").textContent = error.message; }
-  finally { mediaBusy = false; syncMediaSelectors(); }
+  finally {
+    if (version === generation) mediaJob = null;
+    mediaBusy = false;
+    syncMediaSelectors();
+  }
 };

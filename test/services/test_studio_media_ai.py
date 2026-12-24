@@ -1,12 +1,14 @@
 from io import BytesIO
+from threading import Event
 from uuid import uuid4
 from zipfile import ZipFile
 
+import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
 from app import studio
-from app.services import studio_media_ai
+from app.services import studio_media_ai, studio_production
 
 
 def test_project_package_round_trip_with_media(monkeypatch, tmp_path):
@@ -48,10 +50,54 @@ def test_shared_settings_write_without_returning_keys(monkeypatch):
     assert "secret" not in str(result) and "other-key" not in str(result)
 
 
+def test_shared_settings_clear_stored_keys(monkeypatch):
+    from app.config import config
+
+    data = {
+        "llm_provider": "openai", "openai_api_key": "secret", "astrine_fal_key": "fal",
+        "pexels_api_keys": ["pexels"], "wavespeed_api_keys": ["wavespeed"],
+    }
+    monkeypatch.delenv("FAL_KEY", raising=False)
+    monkeypatch.setattr(config, "update_config_values_nonblocking", lambda section, changes: data.update(changes))
+    monkeypatch.setattr(config, "try_save_config", lambda: True)
+    monkeypatch.setattr(studio_media_ai, "settings", lambda: data)
+
+    studio_media_ai.save_providers(studio_media_ai.Providers(
+        provider="openai", model="my-model", clear=["key", "fal_key", "pexels", "wavespeed"],
+    ))
+
+    assert data["openai_api_key"] == ""
+    assert data["astrine_fal_key"] == ""
+    assert data["pexels_api_keys"] == []
+    assert data["wavespeed_api_keys"] == []
+    assert not any(studio_media_ai.provider_state()["configured"].values())
+    with pytest.raises(ValueError):
+        studio_media_ai.save_providers(studio_media_ai.Providers(
+            provider="openai", model="my-model", key="new", clear=["key"],
+        ))
+    with pytest.raises(ValueError):
+        studio_media_ai.save_providers(studio_media_ai.Providers(
+            provider="local", clear=["key"],
+        ))
+
+
 def test_fal_mode_payloads_and_media_download(monkeypatch, tmp_path):
     import fal_client
 
     calls = []
+
+    class Handle:
+        request_id = "mock-request"
+
+        def status(self):
+            return fal_client.Completed(logs=None, metrics={})
+
+        def get(self, *, interval=0.1):
+            file = {"url": "https://v3b.fal.media/media/output"}
+            return {"images": [file], "video": file}
+
+        def cancel(self):
+            raise AssertionError("unexpected cancel")
 
     class Client:
         def __init__(self, key):
@@ -60,10 +106,9 @@ def test_fal_mode_payloads_and_media_download(monkeypatch, tmp_path):
         def upload_file(self, path):
             return "https://fal.media/" + path.name
 
-        def subscribe(self, model, *, arguments, **kwargs):
+        def submit(self, model, arguments, **kwargs):
             calls.append((model, arguments))
-            file = {"url": "https://v3b.fal.media/media/output"}
-            return {"images": [file], "video": file}
+            return Handle()
 
     class Response:
         status_code = 200
@@ -97,3 +142,38 @@ def test_fal_mode_payloads_and_media_download(monkeypatch, tmp_path):
         assert (tmp_path / name).is_file()
         assert calls[-1][0] == studio_media_ai.MODELS[mode]
         assert calls[-1][1].keys() == fields
+
+
+def test_run_media_cancels_provider_request(monkeypatch, tmp_path):
+    import fal_client
+
+    cancel = Event()
+    cancelled = []
+
+    class Handle:
+        def status(self):
+            cancel.set()
+            return fal_client.Queued(position=1)
+
+        def get(self, *, interval=0.1):
+            raise AssertionError("result should not be fetched after cancel")
+
+        def cancel(self):
+            cancelled.append(True)
+
+    class Client:
+        def __init__(self, key):
+            pass
+
+        def upload_file(self, path):
+            return "https://fal.media/" + path.name
+
+        def submit(self, model, arguments, **kwargs):
+            return Handle()
+
+    monkeypatch.setattr(fal_client, "SyncClient", Client)
+    monkeypatch.setattr(studio_media_ai, "settings", lambda: {"astrine_fal_key": "mock-key"})
+
+    with pytest.raises(studio_production.StudioCancelled):
+        studio_media_ai.run_media(tmp_path, tmp_path / "input", tmp_path / "reference", "restyle", "anime", "", 5, cancel=cancel)
+    assert cancelled == [True]
