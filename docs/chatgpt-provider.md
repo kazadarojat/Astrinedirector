@@ -134,19 +134,3 @@ UI recovers, failed waits preserve credentials, deadlines are bounded, and a
 contended rotating token is exchanged only once. Acceptance-script tests exercise
 the real LLM entrypoints over synthetic HTTP responses and check report redaction;
 they do not establish eligibility or live API access.
-
-## Recorded local acceptance
-
-[Windows / Python 3.11.15, 2026-10-27](validation/chatgpt-native-oauth-windows-2026-10-27.json)
-records a fresh browser authorization, eight account-listed models, completed
-script/keyword generation using `gpt-6.1-sol`, refresh and a completed follow-up
-request, confirmed revocation, and a blocked signed-out request. Response IDs are
-included; the `x-request-id` header was absent and is recorded as `null`.
-
-The generated script also rendered to an 18.47-second 1080p video using local
-test footage, silent mode and subtitles, with a successful full decode check.
-External TTS and stock-media services were not exercised. Browser checks covered
-provider separation and signed-out settings, while the live model/inference
-checks ran through the acceptance script and real project LLM entrypoints.
-This was an uncommitted working tree based on `8bab424`; the report includes
-source-file hashes to identify the tested implementation.

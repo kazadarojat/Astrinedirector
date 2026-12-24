@@ -113,8 +113,6 @@ Cara menjalankan seluruh suite, tes terarah, dan catatan Windows ada di [test/RE
 - [AUDIT-STUDIO.md](AUDIT-STUDIO.md) — hasil audit dan rencana pengujian
 - [test/README.md](test/README.md) — cara menjalankan pengujian
 
-## Engine produksi dan lisensi
+## Lisensi
 
-Fitur **Produksi lanjutan** memakai engine produksi turunan MoneyPrinterTurbo (MIT, commit upstream `7248b48`) untuk pipeline naskah, suara, materi, musik, dan revisi adegan. Engine ini adalah salah satu komponen di dalam Astrine Studio, meliputi riwayat dan pengaturan produksi lanjutan — bukan identitas proyek ini.
-
-Lisensi repositori tercantum di [LICENSE](LICENSE). Atribusi dan lisensi MIT untuk komponen engine produksi tercantum di [LICENSE-MoneyPrinterTurbo](LICENSE-MoneyPrinterTurbo).
+Lisensi repositori tercantum di [LICENSE](LICENSE). Komponen engine produksi **Produksi lanjutan** berasal dari proyek MoneyPrinterTurbo (MIT, commit `7248b48`); atribusi lengkapnya ada di [LICENSE-MoneyPrinterTurbo](LICENSE-MoneyPrinterTurbo).

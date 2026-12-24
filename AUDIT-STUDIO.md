@@ -2,9 +2,9 @@
 
 Audit mencakup alur dari brief sampai berkas yang dapat dipakai untuk mengunggah video. Pemeriksaan dilakukan pada antarmuka, API, tahap render, dan hasil ekspor.
 
-## Cakupan fitur MoneyPrinterTurbo
+## Cakupan fitur Produksi lanjutan
 
-Astrine menempatkan Composer, Editor, serta **Produksi lanjutan** dalam navigasi yang sama. Server port 18765 melayani kontrol produksi MoneyPrinterTurbo dan semua rute Astrine serta upstream. CLI dan konfigurasi native tersedia dari checkout revisi **7248b48**.
+Astrine menempatkan Composer, Editor, serta **Produksi lanjutan** dalam navigasi yang sama. Server port 18765 melayani kontrol produksi lanjutan dan semua rute Astrine. CLI dan konfigurasi native tersedia dari checkout revisi **7248b48**.
 
 | Kelompok | Composer dan editor Astrine | Produksi lanjutan |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Astrine menempatkan Composer, Editor, serta **Produksi lanjutan** dalam navigasi
 | Karakter | Pustaka GLB, glTF, FBX, VRM, paket Live2D, foto wajah dan badan. Ekspor karakter ke MP4 dan sisipkan ke bab. | Fitur karakter dibangun di Astrine. |
 | Publikasi | Paket untuk diunggah | Integrasi akun dan publikasi TikTok, Instagram, dan YouTube Shorts |
 
-Ketersediaan provider berbayar, OAuth, dan pengiriman ke platform bergantung pada akun yang dikonfigurasi. Referensi alur lanjutan mengikuti daftar fitur upstream. [MoneyPrinterTurbo README](https://github.com/harry0703/MoneyPrinterTurbo/blob/main/README-en.md#features-)
+Ketersediaan provider berbayar, OAuth, dan pengiriman ke platform bergantung pada akun yang dikonfigurasi.
 
 Pemeriksaan composer mencakup pembuatan naskah dengan model lokal, pemakaian kembali naskah, preservasi teks asli, antrean, Short 1920 × 1080, serta Short 1080 × 1920 dengan JPEG unggahan. WebUI asli berhasil tampil di dalam Astrine, OpenAPI memuat 13 rute, dan CLI asli berhasil menjalankan tahap naskah dari teks lokal. Sebanyak 20 tes terarah lulus. Login dan publikasi yang membutuhkan akun pengguna belum diuji.
 

@@ -105,7 +105,7 @@ Saat memilih AI atau voice-over daring, teks yang relevan dikirim ke penyedia ya
 
 ## Dasar rancangan
 
-Studio memisahkan produksi menjadi dua lapis: engine **Produksi lanjutan** untuk naskah, suara, materi, musik, dan render, lalu lapisan Astrine Studio untuk proyek per bab, antrean, editor, dan karakter. Konektor LLM, Edge TTS, dan mesin revisi adegan memakai komponen MoneyPrinterTurbo (MIT, atribusi ada di `LICENSE-MoneyPrinterTurbo`) sebagai salah satu bagian dari aplikasi. Pemisahan per bab membuat naskah bisa ditinjau dulu dan memungkinkan ekspor satu komponen tanpa harus memulai render video. [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo)
+Studio memisahkan produksi menjadi dua lapis: engine **Produksi lanjutan** untuk naskah, suara, materi, musik, dan render, lalu lapisan Astrine Studio untuk proyek per bab, antrean, editor, dan karakter. Konektor LLM, Edge TTS, dan mesin revisi adegan memakai komponen engine produksi internal sebagai salah satu bagian aplikasi (atribusi ada di `LICENSE-MoneyPrinterTurbo`). Pemisahan per bab membuat naskah bisa ditinjau dulu dan memungkinkan ekspor satu komponen tanpa harus memulai render video.
 
 Linimasa bab menempatkan naskah, arahan visual, dan rekaman dalam satu urutan produksi. Referensi dokumenter dan catatan uji dimasukkan secara manual. Studio memberikan teks catatan tersebut ke model ketika diminta menulis naskah. [Premiere Text-Based Editing](https://helpx.adobe.com/uk/premiere/desktop/edit-projects/edit-video-using-text-based-editing/edit-sequences-using-text-based-editing.html)
 

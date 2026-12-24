@@ -1,8 +1,8 @@
 # Astrine Test Directory
 
 This directory contains unit, API, and media-pipeline tests for Astrine Director.
-Most controller/service tests cover the MoneyPrinterTurbo-derived production
-engine; `test_studio_*.py` cover Astrine Studio's local server and workflows.
+Most controller/service tests cover the **Produksi lanjutan** production engine;
+`test_studio_*.py` cover Astrine Studio's local server and workflows.
 
 ## Directory Structure
 

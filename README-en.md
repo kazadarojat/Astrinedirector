@@ -113,8 +113,6 @@ See [test/README.md](test/README.md) for the full suite, targeted tests, and Win
 - [AUDIT-STUDIO.md](AUDIT-STUDIO.md) — audit results and test coverage
 - [test/README.md](test/README.md) — how to run the tests
 
-## Production engine and licensing
+## Licensing
 
-**Advanced production** uses a production engine derived from MoneyPrinterTurbo (MIT, upstream commit `7248b48`) for its script, voice, material, music, and scene-revision pipeline. That engine is one component inside Astrine Studio, covering advanced production history and settings — not the identity of this project.
-
-The repository license is in [LICENSE](LICENSE). Attribution and the MIT license for the production engine component are in [LICENSE-MoneyPrinterTurbo](LICENSE-MoneyPrinterTurbo).
+The repository license is in [LICENSE](LICENSE). The **Advanced production** engine component is derived from MoneyPrinterTurbo (MIT, upstream commit `7248b48`); full attribution is in [LICENSE-MoneyPrinterTurbo](LICENSE-MoneyPrinterTurbo).
